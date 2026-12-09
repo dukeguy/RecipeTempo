@@ -516,6 +516,7 @@ export function TimelineEditor({
                   </button>
                 )}
               </div>
+              <span className={styles.blockDuration}>{Math.round(effective.durationMinutes)} min</span>
               {editable ? (
                 <textarea
                   className={styles.blockInstructionsInput}
@@ -538,7 +539,6 @@ export function TimelineEditor({
                   </p>
                 )
               )}
-              <span className={styles.blockDuration}>{Math.round(effective.durationMinutes)} min</span>
               {editable && (
                 <div
                   className={styles.resizeHandle}
