@@ -468,7 +468,6 @@ export function TimelineEditor({
                   className={styles.blockInstructionsInput}
                   value={step.instructions}
                   placeholder="Instructions"
-                  rows={2}
                   onPointerDown={(event) => event.stopPropagation()}
                   onChange={(event) =>
                     onChangeStepsRef.current?.([{ id: step.id, instructions: event.target.value }])

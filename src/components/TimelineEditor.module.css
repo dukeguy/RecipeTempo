@@ -105,6 +105,7 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-2);
+  flex-shrink: 0;
 }
 
 .blockTitle {
@@ -146,7 +147,9 @@
 }
 
 .blockInstructionsInput {
+  flex: 1 1 auto;
   min-width: 0;
+  min-height: 0;
   width: 100%;
   font-family: inherit;
   font-size: 12px;
@@ -158,6 +161,7 @@
   padding: 1px 3px;
   margin: -1px -3px;
   resize: none;
+  overflow-y: auto;
   cursor: text;
 }
 
@@ -175,6 +179,7 @@
 
 .blockDuration {
   margin-top: auto;
+  flex-shrink: 0;
   font-size: 11px;
   font-weight: 700;
   color: var(--primary);
