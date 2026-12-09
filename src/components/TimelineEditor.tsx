@@ -499,14 +499,23 @@ export function TimelineEditor({
             >
               <div className={styles.blockHeader}>
                 {editable ? (
-                  <input
+                  <textarea
                     className={styles.blockTitleInput}
                     value={step.title}
                     placeholder="Step title"
+                    rows={1}
                     onPointerDown={(event) => event.stopPropagation()}
                     onChange={(event) =>
                       onChangeStepsRef.current?.([{ id: step.id, title: event.target.value }])
                     }
+                    ref={(el) => {
+                      // Auto-grow to fit wrapped title text instead of
+                      // scrolling sideways like a single-line <input> would.
+                      if (el) {
+                        el.style.height = "auto";
+                        el.style.height = `${el.scrollHeight}px`;
+                      }
+                    }}
                   />
                 ) : (
                   <span className={styles.blockTitle}>{step.title || "Untitled step"}</span>

@@ -201,6 +201,12 @@
   padding: 1px 3px;
   margin: -1px -3px;
   cursor: text;
+  /* Wraps onto extra lines (and auto-grows to fit, via the ref callback in
+     TimelineEditor.tsx) instead of scrolling sideways like a plain <input>. */
+  resize: none;
+  overflow: hidden;
+  white-space: pre-wrap;
+  word-break: break-word;
 }
 
 .blockInstructionsInput {
