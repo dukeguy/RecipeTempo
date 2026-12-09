@@ -66,6 +66,20 @@
   color: var(--muted-foreground);
 }
 
+.sourceLink {
+  min-width: 0;
+  flex: 1 1 auto;
+  font-size: 13px;
+  color: var(--primary);
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sourceLink:hover {
+  text-decoration: underline;
+}
+
 .sourceInput {
   border: none;
   background: transparent;

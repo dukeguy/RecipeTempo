@@ -1,6 +1,6 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
-import { ArrowLeft, Link2, ExternalLink, Play, Download, Trash2 } from "lucide-react";
+import { ArrowLeft, Link2, Pencil, Check, Play, Download, Trash2 } from "lucide-react";
 import type { RecipeStore } from "../lib/useRecipeStore";
 import {
   effectiveLaneCount,
@@ -24,6 +24,8 @@ export function RecipeOverviewPage({ store }: { store: RecipeStore }) {
     () => store.recipes.find((r) => r.id === recipeId),
     [store.recipes, recipeId]
   );
+
+  const [isEditingSource, setIsEditingSource] = useState(false);
 
   useEffect(() => {
     if (!recipe && recipeId) {
@@ -107,17 +109,39 @@ export function RecipeOverviewPage({ store }: { store: RecipeStore }) {
         />
         <div className={styles.sourceRow}>
           <Link2 size={13} className={styles.sourceIcon} />
-          <Input
-            className={styles.sourceInput}
-            value={recipe.sourceUrl ?? ""}
-            onChange={(e) => handleSourceUrlChange(e.target.value)}
-            placeholder="Add the original source URL (optional)"
-          />
+          {recipe.sourceUrl && !isEditingSource ? (
+            <a
+              className={styles.sourceLink}
+              href={recipe.sourceUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {recipe.sourceUrl}
+            </a>
+          ) : (
+            <Input
+              className={styles.sourceInput}
+              autoFocus={isEditingSource}
+              value={recipe.sourceUrl ?? ""}
+              onChange={(e) => handleSourceUrlChange(e.target.value)}
+              onBlur={() => {
+                if (recipe.sourceUrl) setIsEditingSource(false);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && recipe.sourceUrl) setIsEditingSource(false);
+              }}
+              placeholder="Add the original source URL (optional)"
+            />
+          )}
           {recipe.sourceUrl && (
-            <Button asChild variant="ghost" size="icon-sm" aria-label="Open original source">
-              <a href={recipe.sourceUrl} target="_blank" rel="noreferrer">
-                <ExternalLink size={14} />
-              </a>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label={isEditingSource ? "Done editing source URL" : "Edit source URL"}
+              onClick={() => setIsEditingSource((prev) => !prev)}
+            >
+              {isEditingSource ? <Check size={14} /> : <Pencil size={14} />}
             </Button>
           )}
         </div>
