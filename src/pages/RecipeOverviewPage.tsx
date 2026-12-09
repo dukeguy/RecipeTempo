@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
-import { ArrowLeft, Link2, Pencil, Check, Play, Download, Trash2 } from "lucide-react";
+import { ArrowLeft, Link2, Pencil, Check, Play, Download, Trash2, Minus, Plus } from "lucide-react";
 import type { RecipeStore } from "../lib/useRecipeStore";
 import {
-  effectiveLaneCount,
   emptyRecipe,
   generateLocalId,
   recipeTotalMinutes,
@@ -34,14 +33,6 @@ export function RecipeOverviewPage({ store }: { store: RecipeStore }) {
     }
   }, [recipe, recipeId, store]);
 
-  useEffect(() => {
-    if (!recipe) return;
-    const clamped = effectiveLaneCount(recipe);
-    if (clamped !== recipe.laneCount && recipe.steps.length === 0) {
-      store.upsertRecipe({ ...recipe, laneCount: clamped });
-    }
-  }, [recipe, store]);
-
   if (!recipe) {
     return <div className={styles.page}>Loading...</div>;
   }
@@ -63,8 +54,32 @@ export function RecipeOverviewPage({ store }: { store: RecipeStore }) {
     store.upsertRecipe({ ...recipe, servings: value, updatedAt: new Date().toISOString() });
   };
 
+  const MIN_LANES = 1;
+  const MAX_LANES = 6;
+
+  const handleAddLane = () => {
+    store.upsertRecipe({
+      ...recipe,
+      laneCount: Math.min(recipe.laneCount + 1, MAX_LANES),
+      updatedAt: new Date().toISOString(),
+    });
+  };
+
+  const handleRemoveLane = () => {
+    const nextCount = Math.max(MIN_LANES, recipe.laneCount - 1);
+    if (nextCount === recipe.laneCount) return;
+    const hasStepsInRemovedLane = recipe.steps.some((step) => step.lane >= nextCount);
+    if (hasStepsInRemovedLane) {
+      window.alert(
+        "Move or delete the steps in the last lane before removing it."
+      );
+      return;
+    }
+    store.upsertRecipe({ ...recipe, laneCount: nextCount, updatedAt: new Date().toISOString() });
+  };
+
   const totalMinutes = recipeTotalMinutes(recipe);
-  const laneCount = effectiveLaneCount(recipe);
+  const laneCount = recipe.laneCount;
 
   return (
     <div className={styles.page}>
@@ -170,7 +185,34 @@ export function RecipeOverviewPage({ store }: { store: RecipeStore }) {
       </section>
 
       <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>Timeline</h2>
+        <div className={styles.sectionHeader}>
+          <h2 className={styles.sectionTitle}>Timeline</h2>
+          <div className={styles.laneControls}>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon-sm"
+              aria-label="Remove a lane"
+              disabled={recipe.laneCount <= MIN_LANES}
+              onClick={handleRemoveLane}
+            >
+              <Minus size={14} />
+            </Button>
+            <span className={styles.laneCount}>
+              {recipe.laneCount} lane{recipe.laneCount === 1 ? "" : "s"}
+            </span>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon-sm"
+              aria-label="Add a lane"
+              disabled={recipe.laneCount >= MAX_LANES}
+              onClick={handleAddLane}
+            >
+              <Plus size={14} />
+            </Button>
+          </div>
+        </div>
         <TimelineEditor
           steps={recipe.steps}
           laneCount={laneCount}

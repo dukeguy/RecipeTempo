@@ -116,6 +116,28 @@
   color: var(--primary);
 }
 
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.laneControls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.laneCount {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  min-width: 56px;
+  text-align: center;
+}
+
 .section {
   display: flex;
   flex-direction: column;

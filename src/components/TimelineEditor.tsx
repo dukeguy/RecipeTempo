@@ -50,6 +50,10 @@ export function TimelineEditor({
 }: TimelineEditorProps) {
   const lanesRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<DragState | null>(null);
+  const pendingStepRef = useRef<RecipeStep | null>(null);
+  const rafRef = useRef<number | null>(null);
+  const onChangeStepRef = useRef(onChangeStep);
+  onChangeStepRef.current = onChangeStep;
   const [, forceRerender] = useState(0);
 
   const maxEndMinutes = steps.reduce(
@@ -60,11 +64,39 @@ export function TimelineEditor({
   const trackHeight = trackMinutes * PIXELS_PER_MINUTE;
   const laneWidthPercent = 100 / Math.max(laneCount, 1);
 
+  // During a drag, mousemove/pointermove can fire far more often than the
+  // screen repaints (especially on high-poll-rate trackpads/mice). Calling
+  // onChangeStep for every single one of those events forced a full store
+  // update (and, previously, a synchronous localStorage write) per event,
+  // which is what made dragging feel slow. Instead we compute the next
+  // step on every pointermove for responsiveness, but only hand it off to
+  // the parent (onChangeStep) once per animation frame.
+  const flushPendingStep = useCallback(() => {
+    rafRef.current = null;
+    if (pendingStepRef.current) {
+      onChangeStepRef.current?.(pendingStepRef.current);
+      pendingStepRef.current = null;
+    }
+  }, []);
+
+  const scheduleStepChange = useCallback(
+    (nextStep: RecipeStep) => {
+      pendingStepRef.current = nextStep;
+      if (rafRef.current == null) {
+        rafRef.current = requestAnimationFrame(flushPendingStep);
+      }
+    },
+    [flushPendingStep]
+  );
+
   const handlePointerMove = useCallback(
     (event: PointerEvent) => {
       const drag = dragRef.current;
       if (!drag || event.pointerId !== drag.pointerId) return;
-      const step = steps.find((s) => s.id === drag.stepId);
+      const step =
+        pendingStepRef.current?.id === drag.stepId
+          ? pendingStepRef.current
+          : steps.find((s) => s.id === drag.stepId);
       if (!step) return;
 
       const deltaY = event.clientY - drag.startClientY;
@@ -82,7 +114,7 @@ export function TimelineEditor({
           snap(drag.originStart + deltaMinutesRaw, SNAP_MINUTES)
         );
         if (nextLane !== step.lane || nextStart !== step.startMinutes) {
-          onChangeStep?.({ ...step, lane: nextLane, startMinutes: nextStart });
+          scheduleStepChange({ ...step, lane: nextLane, startMinutes: nextStart });
         }
       } else {
         const nextDuration = Math.max(
@@ -90,15 +122,25 @@ export function TimelineEditor({
           snap(drag.originDuration + deltaMinutesRaw, SNAP_MINUTES)
         );
         if (nextDuration !== step.durationMinutes) {
-          onChangeStep?.({ ...step, durationMinutes: nextDuration });
+          scheduleStepChange({ ...step, durationMinutes: nextDuration });
         }
       }
     },
-    [steps, laneCount, onChangeStep]
+    [steps, laneCount, scheduleStepChange]
   );
 
   const endDrag = useCallback(() => {
     dragRef.current = null;
+    if (rafRef.current != null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    // Make sure the very last computed position is committed even if it
+    // never got its own animation frame.
+    if (pendingStepRef.current) {
+      onChangeStepRef.current?.(pendingStepRef.current);
+      pendingStepRef.current = null;
+    }
     forceRerender((n) => n + 1);
     window.removeEventListener("pointermove", handlePointerMove);
     window.removeEventListener("pointerup", endDrag);
@@ -108,6 +150,7 @@ export function TimelineEditor({
     return () => {
       window.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("pointerup", endDrag);
+      if (rafRef.current != null) cancelAnimationFrame(rafRef.current);
     };
   }, [handlePointerMove, endDrag]);
 
