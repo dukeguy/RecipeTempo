@@ -23,6 +23,7 @@ export function RecipeLivePage({ store }: { store: RecipeStore }) {
   const [isPlaying, setIsPlaying] = useState(false);
   const warnedStepIds = useRef<Set<string>>(new Set());
   const lastTickRef = useRef<number | null>(null);
+  const previousPlayheadMinutesRef = useRef(0);
 
   useEffect(() => {
     if (!isPlaying) {
@@ -39,21 +40,39 @@ export function RecipeLivePage({ store }: { store: RecipeStore }) {
     return () => clearInterval(interval);
   }, [isPlaying]);
 
+  // Fires the "coming up" chime + spoken alert exactly once per step, the
+  // moment the playhead crosses one minute before that step's start.
+  // Comparing to the previous tick (rather than checking whether we're
+  // currently sitting inside some ad-hoc tiny window) means this can't miss
+  // the moment just because a tick landed a few milliseconds either side of
+  // it - a real risk with a narrow instantaneous check, since ticks don't
+  // land at perfectly even intervals (background tabs get throttled, etc).
+  // Rewinding back past a step's warning point clears it, so fast-forwarding
+  // through it again later re-triggers the alert.
   useEffect(() => {
     if (!recipe) return;
     const playheadMinutes = playheadSeconds / 60;
+    const previousPlayheadMinutes = previousPlayheadMinutesRef.current;
+
     for (const step of recipe.steps) {
-      const minutesUntilStart = step.startMinutes - playheadMinutes;
+      const warnAtMinutes = step.startMinutes - 1;
+      const alreadyWarned = warnedStepIds.current.has(step.id);
+
       if (
-        minutesUntilStart <= 1 &&
-        minutesUntilStart > 1 - TICK_MS / 60000 &&
-        !warnedStepIds.current.has(step.id)
+        !alreadyWarned &&
+        playheadMinutes >= warnAtMinutes &&
+        previousPlayheadMinutes < warnAtMinutes &&
+        playheadMinutes < step.startMinutes
       ) {
         warnedStepIds.current.add(step.id);
         playChime();
         announce(`Coming up in one minute: ${step.title}`);
+      } else if (alreadyWarned && playheadMinutes < warnAtMinutes) {
+        warnedStepIds.current.delete(step.id);
       }
     }
+
+    previousPlayheadMinutesRef.current = playheadMinutes;
   }, [playheadSeconds, recipe]);
 
   if (!recipe) {

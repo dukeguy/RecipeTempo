@@ -10,6 +10,7 @@ const PIXELS_PER_MINUTE = 20;
 const MIN_DURATION = 1;
 const MIN_TRACK_MINUTES = 30;
 const SNAP_MINUTES = 1;
+const RULER_INTERVAL_MINUTES = 10;
 
 interface DragState {
   mode: "move" | "resize";
@@ -49,6 +50,16 @@ interface TimelineEditorProps {
 
 function snap(value: number, step: number): number {
   return Math.round(value / step) * step;
+}
+
+// Compact label for the time ruler, e.g. 0, 10, 50, 1h, 1h10.
+function formatRulerLabel(totalMinutes: number): string {
+  if (totalMinutes <= 0) return "0";
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  if (hours === 0) return `${minutes}m`;
+  if (minutes === 0) return `${hours}h`;
+  return `${hours}h${minutes}m`;
 }
 
 // Works out how a step currently being dragged (at `dragged`'s position)
@@ -207,6 +218,25 @@ export function TimelineEditor({
   const trackMinutes = Math.max(maxEndMinutes + 10, MIN_TRACK_MINUTES);
   const trackHeight = trackMinutes * PIXELS_PER_MINUTE;
   const laneWidthPercent = 100 / Math.max(laneCount, 1);
+
+  const rulerMarks = useMemo(() => {
+    const marks: number[] = [];
+    for (let m = 0; m <= trackMinutes; m += RULER_INTERVAL_MINUTES) marks.push(m);
+    return marks;
+  }, [trackMinutes]);
+
+  // Where each lane's existing steps end, so the "add step" control can sit
+  // just after the last step in that lane instead of at a fixed spot that
+  // might land on top of a block.
+  const laneEndMinutes = useMemo(() => {
+    const ends = new Map<number, number>();
+    for (let lane = 0; lane < laneCount; lane++) ends.set(lane, 0);
+    for (const step of steps) {
+      const end = step.startMinutes + step.durationMinutes;
+      ends.set(step.lane, Math.max(ends.get(step.lane) ?? 0, end));
+    }
+    return ends;
+  }, [steps, laneCount]);
 
   // Live, visual-only push preview: while dragging, work out which other
   // steps in the target lane need to shift to make room, so they visibly
@@ -381,30 +411,51 @@ export function TimelineEditor({
 
   return (
     <div className={[styles.scrollArea, className].join(" ")}>
-      <div className={styles.track} style={{ height: trackHeight }}>
-        {typeof playheadMinutes === "number" && (
-          <div
-            className={styles.playhead}
-            style={{ top: playheadMinutes * PIXELS_PER_MINUTE }}
-          />
-        )}
-        <div className={styles.lanes} ref={lanesRef}>
-          {lanes.map((lane) => (
-            <div key={lane} className={styles.lane} style={{ width: `${laneWidthPercent}%` }}>
-              {editable && (
+      <div className={styles.trackRow}>
+        <div className={styles.ruler} style={{ height: trackHeight }}>
+          {rulerMarks.map((mark) => (
+            <div
+              key={mark}
+              className={styles.rulerMark}
+              style={{ top: mark * PIXELS_PER_MINUTE }}
+            >
+              <span className={styles.rulerLabel}>{formatRulerLabel(mark)}</span>
+            </div>
+          ))}
+        </div>
+        <div className={styles.track} style={{ height: trackHeight }}>
+          {typeof playheadMinutes === "number" && (
+            <div
+              className={styles.playhead}
+              style={{ top: playheadMinutes * PIXELS_PER_MINUTE }}
+            />
+          )}
+          <div className={styles.lanes} ref={lanesRef}>
+            {lanes.map((lane) => (
+              <div key={lane} className={styles.lane} style={{ width: `${laneWidthPercent}%` }} />
+            ))}
+          </div>
+          {editable &&
+            lanes.map((lane) => {
+              const laneEnd = laneEndMinutes.get(lane) ?? 0;
+              return (
                 <button
+                  key={`add-${lane}`}
                   type="button"
                   className={styles.addButton}
+                  style={{
+                    top: laneEnd * PIXELS_PER_MINUTE + (laneEnd > 0 ? 8 : 0),
+                    left: `calc(${lane * laneWidthPercent}% + 6px)`,
+                    width: `calc(${laneWidthPercent}% - 12px)`,
+                  }}
                   onClick={() => onAddStep?.(lane)}
                   aria-label={`Add step to lane ${lane + 1}`}
                 >
                   <Plus size={14} />
                   Add step
                 </button>
-              )}
-            </div>
-          ))}
-        </div>
+              );
+            })}
         {steps.map((step) => {
           const isActive = step.id === activeStepId;
           const isDragging = dragPreview?.stepId === step.id;
@@ -490,6 +541,7 @@ export function TimelineEditor({
             </div>
           );
         })}
+        </div>
       </div>
     </div>
   );

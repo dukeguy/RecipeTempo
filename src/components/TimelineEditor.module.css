@@ -10,6 +10,39 @@
   padding: var(--space-3);
 }
 
+.trackRow {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  min-width: 0;
+}
+
+.ruler {
+  position: relative;
+  flex-shrink: 0;
+  width: 38px;
+  margin-right: var(--space-2);
+}
+
+.rulerMark {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--border);
+}
+
+.rulerLabel {
+  position: absolute;
+  top: -6px;
+  right: 0;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  background: var(--surface);
+  padding-left: 2px;
+  white-space: nowrap;
+}
+
 .track {
   position: relative;
   width: 100%;
@@ -30,10 +63,6 @@
   min-width: 0;
   flex-shrink: 0;
   border-right: 1px dashed var(--border);
-  padding: var(--space-2);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
 }
 
 .lane:last-child {
@@ -41,8 +70,10 @@
 }
 
 .addButton {
+  position: absolute;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 4px;
   border: 1px dashed var(--border);
   background: transparent;
@@ -50,7 +81,7 @@
   font-size: 12px;
   font-weight: 600;
   border-radius: var(--radius-sm);
-  padding: 4px 8px;
+  padding: 6px 8px;
   cursor: pointer;
 }
 .addButton:hover {
