@@ -154,11 +154,28 @@
   font-size: 12px;
   line-height: 1.35;
   color: var(--muted-foreground);
+  margin: 0;
+  /* Preserve blank lines and paragraph breaks as typed, instead of HTML's
+     default whitespace collapsing, which was flattening multi-paragraph
+     instructions into one dense run of text. */
+  white-space: pre-wrap;
+}
+
+/* Used for steps that aren't the current focus (upcoming/past, while
+   something else is active) - a short preview is enough context there. */
+.blockInstructionsClamped {
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  margin: 0;
+}
+
+/* The step you're actually cooking right now needs its full instructions
+   visible (scrolling if they're long), not clipped to 3 lines. */
+.blockInstructionsExpanded {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .blockTitleInput {

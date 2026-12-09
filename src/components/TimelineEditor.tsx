@@ -528,7 +528,14 @@ export function TimelineEditor({
                 />
               ) : (
                 step.instructions && (
-                  <p className={styles.blockInstructions}>{step.instructions}</p>
+                  <p
+                    className={[
+                      styles.blockInstructions,
+                      isActive ? styles.blockInstructionsExpanded : styles.blockInstructionsClamped,
+                    ].join(" ")}
+                  >
+                    {step.instructions}
+                  </p>
                 )
               )}
               <span className={styles.blockDuration}>{Math.round(effective.durationMinutes)} min</span>
