@@ -13,6 +13,7 @@ import { Button } from "../components/ui/Button";
 import { IngredientEditor } from "../components/IngredientEditor";
 import { TimelineEditor } from "../components/TimelineEditor";
 import { downloadJson } from "../lib/downloadJson";
+import { Dialog, DialogContent } from "../components/ui/Dialog";
 import styles from "./RecipeOverviewPage.module.css";
 
 export function RecipeOverviewPage({ store }: { store: RecipeStore }) {
@@ -25,6 +26,8 @@ export function RecipeOverviewPage({ store }: { store: RecipeStore }) {
   );
 
   const [isEditingSource, setIsEditingSource] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [laneWarning, setLaneWarning] = useState<string | null>(null);
 
   useEffect(() => {
     if (!recipe && recipeId) {
@@ -70,11 +73,10 @@ export function RecipeOverviewPage({ store }: { store: RecipeStore }) {
     if (nextCount === recipe.laneCount) return;
     const hasStepsInRemovedLane = recipe.steps.some((step) => step.lane >= nextCount);
     if (hasStepsInRemovedLane) {
-      window.alert(
-        "Move or delete the steps in the last lane before removing it."
-      );
+      setLaneWarning("Move or delete the steps in the last lane before removing it.");
       return;
     }
+    setLaneWarning(null);
     store.upsertRecipe({ ...recipe, laneCount: nextCount, updatedAt: new Date().toISOString() });
   };
 
@@ -96,15 +98,7 @@ export function RecipeOverviewPage({ store }: { store: RecipeStore }) {
             <Download size={15} />
             Export
           </Button>
-          <Button
-            variant="outline"
-            onClick={() => {
-              if (confirm("Delete this recipe?")) {
-                store.deleteRecipe(recipe.id);
-                navigate("/recipes");
-              }
-            }}
-          >
+          <Button variant="outline" onClick={() => setIsDeleteDialogOpen(true)}>
             <Trash2 size={15} />
             Delete
           </Button>
@@ -213,6 +207,11 @@ export function RecipeOverviewPage({ store }: { store: RecipeStore }) {
             </Button>
           </div>
         </div>
+        {laneWarning && (
+          <p className={styles.laneWarning} role="alert">
+            {laneWarning}
+          </p>
+        )}
         <TimelineEditor
           steps={recipe.steps}
           laneCount={laneCount}
@@ -253,6 +252,30 @@ export function RecipeOverviewPage({ store }: { store: RecipeStore }) {
           }
         />
       </section>
+
+      <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+        <DialogContent title="Delete this recipe?">
+          <p className={styles.dialogBody}>
+            This can't be undone. "{recipe.title || "Untitled recipe"}" will be removed for good.
+          </p>
+          <div className={styles.dialogActions}>
+            <Button variant="outline" onClick={() => setIsDeleteDialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              variant="danger"
+              onClick={() => {
+                setIsDeleteDialogOpen(false);
+                store.deleteRecipe(recipe.id);
+                navigate("/recipes");
+              }}
+            >
+              <Trash2 size={15} />
+              Delete
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
