@@ -43,9 +43,16 @@
 
 .clock {
   margin-left: auto;
+  font-size: 20px;
   font-weight: 700;
   color: var(--primary);
   font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.clockSeparator {
+  color: var(--muted-foreground);
+  font-weight: 500;
 }
 
 .finishedBanner {
@@ -57,20 +64,3 @@
   font-weight: 600;
 }
 
-.editPanel {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: var(--space-3);
-}
-
-.editLabel {
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--muted-foreground);
-}

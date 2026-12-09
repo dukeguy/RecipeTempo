@@ -2,14 +2,22 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
 import { ArrowLeft, Play, Pause, RotateCcw, RotateCw } from "lucide-react";
 import type { RecipeStore } from "../lib/useRecipeStore";
-import { effectiveLaneCount, formatMinutes } from "../lib/recipeTypes";
+import { effectiveLaneCount } from "../lib/recipeTypes";
 import { Button } from "../components/ui/Button";
-import { Input } from "../components/ui/Input";
 import { TimelineEditor } from "../components/TimelineEditor";
 import { playChime, announce } from "../lib/audioCues";
 import styles from "./RecipeLivePage.module.css";
 
 const TICK_MS = 250;
+
+function formatClock(totalSeconds: number): string {
+  const safeSeconds = Math.max(0, Math.floor(totalSeconds));
+  const hours = Math.floor(safeSeconds / 3600);
+  const minutes = Math.floor((safeSeconds % 3600) / 60);
+  const seconds = safeSeconds % 60;
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+}
 
 export function RecipeLivePage({ store }: { store: RecipeStore }) {
   const { recipeId } = useParams();
@@ -98,14 +106,6 @@ export function RecipeLivePage({ store }: { store: RecipeStore }) {
     );
   };
 
-  const updateStep = (stepId: string, patch: Partial<(typeof recipe.steps)[number]>) => {
-    store.upsertRecipe({
-      ...recipe,
-      steps: recipe.steps.map((s) => (s.id === stepId ? { ...s, ...patch } : s)),
-      updatedAt: new Date().toISOString(),
-    });
-  };
-
   return (
     <div className={styles.page}>
       <div className={styles.topBar}>
@@ -132,27 +132,12 @@ export function RecipeLivePage({ store }: { store: RecipeStore }) {
           <RotateCw size={16} />
         </Button>
         <span className={styles.clock}>
-          {formatMinutes(playheadMinutes)} / {formatMinutes(totalMinutes)}
+          {formatClock(playheadSeconds)} <span className={styles.clockSeparator}>/</span>{" "}
+          {formatClock(totalMinutes * 60)}
         </span>
       </div>
 
       {isFinished && <p className={styles.finishedBanner}>All done — enjoy!</p>}
-
-      {!isPlaying && activeStep && (
-        <div className={styles.editPanel}>
-          <span className={styles.editLabel}>Adjust this step (paused)</span>
-          <Input
-            value={activeStep.title}
-            onChange={(e) => updateStep(activeStep.id, { title: e.target.value })}
-            placeholder="Step title"
-          />
-          <Input
-            value={activeStep.instructions}
-            onChange={(e) => updateStep(activeStep.id, { instructions: e.target.value })}
-            placeholder="Instructions"
-          />
-        </div>
-      )}
 
       <TimelineEditor
         steps={recipe.steps}
