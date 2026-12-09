@@ -1,0 +1,39 @@
+.urlRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  background: var(--surface);
+  border-radius: var(--radius-md);
+  padding: 0 var(--space-2);
+}
+
+.urlIcon {
+  flex-shrink: 0;
+  color: var(--muted-foreground);
+}
+
+.urlRow :global(.input),
+.urlRow input {
+  background: transparent;
+  border: none;
+}
+
+.error {
+  color: var(--danger);
+  font-size: 12px;
+  margin-top: var(--space-2);
+}
+
+.submitButton {
+  margin-top: var(--space-3);
+  width: 100%;
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}

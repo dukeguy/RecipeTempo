@@ -1,0 +1,9 @@
+.content {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  padding: var(--space-3);
+  z-index: 60;
+  max-width: calc(100vw - 24px);
+}

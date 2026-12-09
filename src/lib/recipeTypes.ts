@@ -1,0 +1,76 @@
+export interface Ingredient {
+  id: string;
+  name: string;
+  quantity: string;
+  unit: string;
+}
+
+export interface RecipeStep {
+  id: string;
+  lane: number;
+  startMinutes: number;
+  durationMinutes: number;
+  title: string;
+  instructions: string;
+}
+
+export interface Recipe {
+  id: string;
+  title: string;
+  sourceUrl: string | null;
+  servings: string;
+  laneCount: number;
+  isFavourite: boolean;
+  ingredients: Ingredient[];
+  steps: RecipeStep[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export function generateLocalId(prefix: string): string {
+  const random =
+    typeof crypto !== "undefined" && "randomUUID" in crypto
+      ? crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  return `${prefix}_${random}`;
+}
+
+export function recipeTotalMinutes(recipe: Pick<Recipe, "steps">): number {
+  if (recipe.steps.length === 0) return 0;
+  return Math.max(
+    ...recipe.steps.map((step) => step.startMinutes + step.durationMinutes)
+  );
+}
+
+export function formatMinutes(totalMinutes: number): string {
+  if (!Number.isFinite(totalMinutes) || totalMinutes <= 0) return "0 min";
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = Math.round(totalMinutes % 60);
+  if (hours === 0) return `${minutes} min`;
+  if (minutes === 0) return `${hours} hr`;
+  return `${hours} hr ${minutes} min`;
+}
+
+export function effectiveLaneCount(
+  recipe: Pick<Recipe, "laneCount" | "steps">
+): number {
+  if (recipe.steps.length === 0) return Math.min(recipe.laneCount, 2) || 1;
+  const highestUsedLane = Math.max(...recipe.steps.map((s) => s.lane));
+  return Math.min(recipe.laneCount, highestUsedLane + 1);
+}
+
+export function emptyRecipe(): Recipe {
+  const now = new Date().toISOString();
+  return {
+    id: generateLocalId("recipe"),
+    title: "",
+    sourceUrl: null,
+    servings: "",
+    laneCount: 2,
+    isFavourite: false,
+    ingredients: [],
+    steps: [],
+    createdAt: now,
+    updatedAt: now,
+  };
+}

@@ -1,0 +1,229 @@
+import { useEffect, useMemo } from "react";
+import { useNavigate, useParams, Link } from "react-router-dom";
+import { ArrowLeft, Link2, ExternalLink, Play, Download, Trash2 } from "lucide-react";
+import type { RecipeStore } from "../lib/useRecipeStore";
+import {
+  effectiveLaneCount,
+  emptyRecipe,
+  generateLocalId,
+  recipeTotalMinutes,
+  formatMinutes,
+} from "../lib/recipeTypes";
+import { Input } from "../components/ui/Input";
+import { Button } from "../components/ui/Button";
+import { IngredientEditor } from "../components/IngredientEditor";
+import { TimelineEditor } from "../components/TimelineEditor";
+import { downloadJson } from "../lib/downloadJson";
+import styles from "./RecipeOverviewPage.module.css";
+
+export function RecipeOverviewPage({ store }: { store: RecipeStore }) {
+  const { recipeId } = useParams();
+  const navigate = useNavigate();
+
+  const recipe = useMemo(
+    () => store.recipes.find((r) => r.id === recipeId),
+    [store.recipes, recipeId]
+  );
+
+  useEffect(() => {
+    if (!recipe && recipeId) {
+      const fresh = { ...emptyRecipe(), id: recipeId };
+      store.upsertRecipe(fresh);
+    }
+  }, [recipe, recipeId, store]);
+
+  useEffect(() => {
+    if (!recipe) return;
+    const clamped = effectiveLaneCount(recipe);
+    if (clamped !== recipe.laneCount && recipe.steps.length === 0) {
+      store.upsertRecipe({ ...recipe, laneCount: clamped });
+    }
+  }, [recipe, store]);
+
+  if (!recipe) {
+    return <div className={styles.page}>Loading...</div>;
+  }
+
+  const handleTitleChange = (value: string) => {
+    store.upsertRecipe({ ...recipe, title: value, updatedAt: new Date().toISOString() });
+  };
+
+  const handleSourceUrlChange = (value: string) => {
+    const trimmed = value.trim();
+    store.upsertRecipe({
+      ...recipe,
+      sourceUrl: trimmed || null,
+      updatedAt: new Date().toISOString(),
+    });
+  };
+
+  const handleServingsChange = (value: string) => {
+    store.upsertRecipe({ ...recipe, servings: value, updatedAt: new Date().toISOString() });
+  };
+
+  const totalMinutes = recipeTotalMinutes(recipe);
+  const laneCount = effectiveLaneCount(recipe);
+
+  return (
+    <div className={styles.page}>
+      <div className={styles.topBar}>
+        <Link to="/recipes" className={styles.backLink}>
+          <ArrowLeft size={16} />
+          Back
+        </Link>
+        <div className={styles.topBarActions}>
+          <Button
+            variant="outline"
+            onClick={() => downloadJson(`${recipe.title || "recipe"}.json`, recipe)}
+          >
+            <Download size={15} />
+            Export
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() => {
+              if (confirm("Delete this recipe?")) {
+                store.deleteRecipe(recipe.id);
+                navigate("/recipes");
+              }
+            }}
+          >
+            <Trash2 size={15} />
+            Delete
+          </Button>
+          <Button onClick={() => navigate(`/recipes/${recipe.id}/live`)}>
+            <Play size={15} />
+            Start cooking
+          </Button>
+        </div>
+      </div>
+
+      <div className={styles.titleBlock}>
+        <Input
+          className={styles.titleInput}
+          value={recipe.title}
+          onChange={(e) => handleTitleChange(e.target.value)}
+          placeholder="Recipe name"
+        />
+        <div className={styles.sourceRow}>
+          <Link2 size={13} className={styles.sourceIcon} />
+          <Input
+            className={styles.sourceInput}
+            value={recipe.sourceUrl ?? ""}
+            onChange={(e) => handleSourceUrlChange(e.target.value)}
+            placeholder="Add the original source URL (optional)"
+          />
+          {recipe.sourceUrl && (
+            <Button asChild variant="ghost" size="icon-sm" aria-label="Open original source">
+              <a href={recipe.sourceUrl} target="_blank" rel="noreferrer">
+                <ExternalLink size={14} />
+              </a>
+            </Button>
+          )}
+        </div>
+        <div className={styles.metaRow}>
+          <label className={styles.metaField}>
+            Servings
+            <Input
+              value={recipe.servings}
+              onChange={(e) => handleServingsChange(e.target.value)}
+              placeholder="4"
+            />
+          </label>
+          <span className={styles.totalTime}>{formatMinutes(totalMinutes)} total</span>
+        </div>
+      </div>
+
+      <section className={styles.section}>
+        <h2 className={styles.sectionTitle}>Ingredients</h2>
+        <IngredientEditor
+          ingredients={recipe.ingredients}
+          editable
+          onChange={(ingredients) =>
+            store.upsertRecipe({ ...recipe, ingredients, updatedAt: new Date().toISOString() })
+          }
+        />
+      </section>
+
+      <section className={styles.section}>
+        <h2 className={styles.sectionTitle}>Timeline</h2>
+        <TimelineEditor
+          steps={recipe.steps}
+          laneCount={laneCount}
+          editable
+          onChangeStep={(step) =>
+            store.upsertRecipe({
+              ...recipe,
+              steps: recipe.steps.map((s) => (s.id === step.id ? step : s)),
+              updatedAt: new Date().toISOString(),
+            })
+          }
+          onAddStep={(lane) =>
+            store.upsertRecipe({
+              ...recipe,
+              steps: [
+                ...recipe.steps,
+                {
+                  id: generateLocalId("step"),
+                  lane,
+                  startMinutes: totalMinutes,
+                  durationMinutes: 5,
+                  title: "New step",
+                  instructions: "",
+                },
+              ],
+              updatedAt: new Date().toISOString(),
+            })
+          }
+          onDeleteStep={(stepId) =>
+            store.upsertRecipe({
+              ...recipe,
+              steps: recipe.steps.filter((s) => s.id !== stepId),
+              updatedAt: new Date().toISOString(),
+            })
+          }
+        />
+      </section>
+
+      {recipe.steps.length > 0 && (
+        <section className={styles.section}>
+          <h2 className={styles.sectionTitle}>Edit step details</h2>
+          <div className={styles.stepList}>
+            {[...recipe.steps]
+              .sort((a, b) => a.startMinutes - b.startMinutes)
+              .map((step) => (
+                <div key={step.id} className={styles.stepRow}>
+                  <Input
+                    value={step.title}
+                    onChange={(e) =>
+                      store.upsertRecipe({
+                        ...recipe,
+                        steps: recipe.steps.map((s) =>
+                          s.id === step.id ? { ...s, title: e.target.value } : s
+                        ),
+                        updatedAt: new Date().toISOString(),
+                      })
+                    }
+                    placeholder="Step title"
+                  />
+                  <Input
+                    value={step.instructions}
+                    onChange={(e) =>
+                      store.upsertRecipe({
+                        ...recipe,
+                        steps: recipe.steps.map((s) =>
+                          s.id === step.id ? { ...s, instructions: e.target.value } : s
+                        ),
+                        updatedAt: new Date().toISOString(),
+                      })
+                    }
+                    placeholder="Instructions"
+                  />
+                </div>
+              ))}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}
