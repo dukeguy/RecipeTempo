@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import { Plus, Trash2 } from "lucide-react";
-import type { RecipeStep } from "../lib/recipeTypes";
+import type { RecipeStep, RecipeStepUpdate } from "../lib/recipeTypes";
 import styles from "./TimelineEditor.module.css";
 
 const PIXELS_PER_MINUTE = 11;
@@ -39,7 +39,7 @@ interface TimelineEditorProps {
   editable: boolean;
   playheadMinutes?: number;
   activeStepId?: string | null;
-  onChangeStep?: (step: RecipeStep) => void;
+  onChangeSteps?: (updates: RecipeStepUpdate[]) => void;
   onAddStep?: (lane: number) => void;
   onDeleteStep?: (stepId: string) => void;
   className?: string;
@@ -49,25 +49,84 @@ function snap(value: number, step: number): number {
   return Math.round(value / step) * step;
 }
 
-// Two steps in the same lane can end up with overlapping time ranges
-// (dragged there on purpose, or just mid-rearrangement). Rendered as plain
-// full-width blocks, whichever paints on top completely hides the other one
-// from clicks. This lays overlapping steps out side-by-side within their
-// lane instead, the way a calendar day view handles overlapping events, so
-// every step stays independently clickable.
-function computeOverlapLayout(laneSteps: RecipeStep[]): Map<string, LayoutInfo> {
+// Works out how a step currently being dragged (at `dragged`'s position)
+// pushes other steps in the same lane out of its way, so nothing ever
+// overlaps. Steps on either side of the dragged step's new slot get shifted
+// just enough to clear it, cascading outward if that in turn bumps into the
+// next one. Returns the new start time for every step that needed to move
+// (the dragged step itself is never included - its position is the anchor).
+function resolveLaneCollisions(
+  allSteps: RecipeStep[],
+  dragged: DragPreview
+): Map<string, number> {
+  const laneSteps = allSteps.filter(
+    (step) => step.lane === dragged.lane && step.id !== dragged.stepId
+  );
+  if (laneSteps.length === 0) return new Map();
+
+  type Item = { id: string; start: number; duration: number; isDragged: boolean };
+  const items: Item[] = [
+    ...laneSteps.map((step) => ({
+      id: step.id,
+      start: step.startMinutes,
+      duration: step.durationMinutes,
+      isDragged: false,
+    })),
+    {
+      id: dragged.stepId,
+      start: dragged.startMinutes,
+      duration: dragged.durationMinutes,
+      isDragged: true,
+    },
+  ];
+  items.sort((a, b) => a.start - b.start || (a.isDragged ? -1 : 1));
+
+  const draggedIndex = items.findIndex((item) => item.isDragged);
+  const adjustedStart = new Map<string, number>();
+
+  // Push later steps forward (later in time) if they now overlap.
+  for (let i = draggedIndex + 1; i < items.length; i++) {
+    const prev = items[i - 1];
+    const current = items[i];
+    const prevStart = adjustedStart.get(prev.id) ?? prev.start;
+    const prevEnd = prevStart + prev.duration;
+    const currentStart = adjustedStart.get(current.id) ?? current.start;
+    if (currentStart < prevEnd) {
+      adjustedStart.set(current.id, prevEnd);
+    }
+  }
+
+  // Push earlier steps backward (earlier in time) if they now overlap.
+  for (let i = draggedIndex - 1; i >= 0; i--) {
+    const next = items[i + 1];
+    const current = items[i];
+    const nextStart = adjustedStart.get(next.id) ?? next.start;
+    const currentStart = adjustedStart.get(current.id) ?? current.start;
+    const currentEnd = currentStart + current.duration;
+    if (currentEnd > nextStart) {
+      adjustedStart.set(current.id, Math.max(0, nextStart - current.duration));
+    }
+  }
+
+  adjustedStart.delete(dragged.stepId);
+  return adjustedStart;
+}
+
+// A safety net for steps that still happen to overlap (older saved data,
+// an imported recipe, etc.) after collision resolution above - lays them
+// out side-by-side within their lane instead of letting one hide the
+// other, the way a calendar day view handles overlapping events.
+function computeOverlapLayout(laneSteps: { id: string; start: number; duration: number }[]): Map<string, LayoutInfo> {
   const sorted = [...laneSteps].sort((a, b) =>
-    a.startMinutes !== b.startMinutes
-      ? a.startMinutes - b.startMinutes
-      : b.durationMinutes - a.durationMinutes
+    a.start !== b.start ? a.start - b.start : b.duration - a.duration
   );
 
   const columnEndMinutes: number[] = [];
   const columnByStepId = new Map<string, number>();
 
   for (const step of sorted) {
-    const end = step.startMinutes + step.durationMinutes;
-    let columnIndex = columnEndMinutes.findIndex((lastEnd) => lastEnd <= step.startMinutes);
+    const end = step.start + step.duration;
+    let columnIndex = columnEndMinutes.findIndex((lastEnd) => lastEnd <= step.start);
     if (columnIndex === -1) {
       columnIndex = columnEndMinutes.length;
       columnEndMinutes.push(end);
@@ -81,8 +140,7 @@ function computeOverlapLayout(laneSteps: RecipeStep[]): Map<string, LayoutInfo> 
   for (const step of sorted) {
     const overlapping = sorted.filter(
       (other) =>
-        other.startMinutes < step.startMinutes + step.durationMinutes &&
-        step.startMinutes < other.startMinutes + other.durationMinutes
+        other.start < step.start + step.duration && step.start < other.start + other.duration
     );
     const columnCount = overlapping.reduce(
       (max, other) => Math.max(max, (columnByStepId.get(other.id) ?? 0) + 1),
@@ -96,8 +154,10 @@ function computeOverlapLayout(laneSteps: RecipeStep[]): Map<string, LayoutInfo> 
   return layout;
 }
 
-function computeAllLaneLayouts(allSteps: RecipeStep[]): Map<string, LayoutInfo> {
-  const byLane = new Map<number, RecipeStep[]>();
+function computeAllLaneLayouts(
+  allSteps: { id: string; lane: number; start: number; duration: number }[]
+): Map<string, LayoutInfo> {
+  const byLane = new Map<number, { id: string; start: number; duration: number }[]>();
   for (const step of allSteps) {
     const list = byLane.get(step.lane) ?? [];
     list.push(step);
@@ -118,7 +178,7 @@ export function TimelineEditor({
   editable,
   playheadMinutes,
   activeStepId,
-  onChangeStep,
+  onChangeSteps,
   onAddStep,
   onDeleteStep,
   className = "",
@@ -127,14 +187,15 @@ export function TimelineEditor({
   const dragRef = useRef<DragState | null>(null);
   const pendingPreviewRef = useRef<DragPreview | null>(null);
   const rafRef = useRef<number | null>(null);
-  const onChangeStepRef = useRef(onChangeStep);
-  onChangeStepRef.current = onChangeStep;
+  const onChangeStepsRef = useRef(onChangeSteps);
+  onChangeStepsRef.current = onChangeSteps;
 
-  // While a step is being dragged/resized, its position is tracked here —
+  // While a step is being dragged/resized, its position is tracked here -
   // purely local, visual-only state. It updates every frame so the block
   // follows the pointer smoothly. Nothing is written to the recipe store
   // (and so nothing hits localStorage) until the drag ends, at which point
-  // we commit one final, minute-snapped value.
+  // we commit one final, minute-snapped value for the dragged step plus
+  // whichever neighbours it pushed out of the way.
   const [dragPreview, setDragPreview] = useState<DragPreview | null>(null);
 
   const maxEndMinutes = steps.reduce(
@@ -145,13 +206,25 @@ export function TimelineEditor({
   const trackHeight = trackMinutes * PIXELS_PER_MINUTE;
   const laneWidthPercent = 100 / Math.max(laneCount, 1);
 
-  const layoutSteps = dragPreview
-    ? steps.filter((s) => s.id !== dragPreview.stepId)
-    : steps;
-  const layoutByStepId = useMemo(
-    () => computeAllLaneLayouts(layoutSteps),
-    [layoutSteps]
+  // Live, visual-only push preview: while dragging, work out which other
+  // steps in the target lane need to shift to make room, so they visibly
+  // move out of the way as you drag, before anything is committed.
+  const pushedStartById = useMemo(
+    () => (dragPreview ? resolveLaneCollisions(steps, dragPreview) : new Map<string, number>()),
+    [steps, dragPreview]
   );
+
+  const layoutByStepId = useMemo(() => {
+    const effectiveSteps = steps
+      .filter((step) => step.id !== dragPreview?.stepId)
+      .map((step) => ({
+        id: step.id,
+        lane: step.lane,
+        start: pushedStartById.get(step.id) ?? step.startMinutes,
+        duration: step.durationMinutes,
+      }));
+    return computeAllLaneLayouts(effectiveSteps);
+  }, [steps, dragPreview, pushedStartById]);
 
   const flushPreview = useCallback(() => {
     rafRef.current = null;
@@ -206,20 +279,43 @@ export function TimelineEditor({
     (preview: DragPreview) => {
       const original = steps.find((s) => s.id === preview.stepId);
       if (!original) return;
+
       const nextLane = Math.min(Math.max(preview.lane, 0), laneCount - 1);
       const nextStart = Math.max(0, snap(preview.startMinutes, SNAP_MINUTES));
       const nextDuration = Math.max(MIN_DURATION, snap(preview.durationMinutes, SNAP_MINUTES));
+      const finalDragged: DragPreview = {
+        stepId: preview.stepId,
+        lane: nextLane,
+        startMinutes: nextStart,
+        durationMinutes: nextDuration,
+      };
+
+      const updates: RecipeStepUpdate[] = [];
       if (
         nextLane !== original.lane ||
         nextStart !== original.startMinutes ||
         nextDuration !== original.durationMinutes
       ) {
-        onChangeStepRef.current?.({
-          ...original,
+        updates.push({
+          id: original.id,
           lane: nextLane,
           startMinutes: nextStart,
           durationMinutes: nextDuration,
         });
+      }
+
+      const pushes = resolveLaneCollisions(steps, finalDragged);
+      for (const [stepId, newStart] of pushes) {
+        const pushedOriginal = steps.find((s) => s.id === stepId);
+        if (!pushedOriginal) continue;
+        const snappedStart = Math.max(0, snap(newStart, SNAP_MINUTES));
+        if (snappedStart !== pushedOriginal.startMinutes) {
+          updates.push({ id: pushedOriginal.id, startMinutes: snappedStart });
+        }
+      }
+
+      if (updates.length > 0) {
+        onChangeStepsRef.current?.(updates);
       }
     },
     [steps, laneCount]
@@ -310,7 +406,12 @@ export function TimelineEditor({
         {steps.map((step) => {
           const isActive = step.id === activeStepId;
           const isDragging = dragPreview?.stepId === step.id;
-          const effective = isDragging ? dragPreview! : step;
+          const pushedStart = !isDragging ? pushedStartById.get(step.id) : undefined;
+          const effective = isDragging
+            ? dragPreview!
+            : pushedStart !== undefined
+              ? { ...step, startMinutes: pushedStart }
+              : step;
           const layout = isDragging
             ? { columnIndex: 0, columnCount: 1 }
             : layoutByStepId.get(step.id) ?? { columnIndex: 0, columnCount: 1 };
@@ -324,6 +425,7 @@ export function TimelineEditor({
                 styles.block,
                 isActive ? styles.blockActive : "",
                 isDragging ? styles.blockDragging : "",
+                pushedStart !== undefined ? styles.blockPushed : "",
               ].join(" ")}
               style={{
                 top: effective.startMinutes * PIXELS_PER_MINUTE,

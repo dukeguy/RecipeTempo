@@ -217,10 +217,13 @@ export function RecipeOverviewPage({ store }: { store: RecipeStore }) {
           steps={recipe.steps}
           laneCount={laneCount}
           editable
-          onChangeStep={(step) =>
+          onChangeSteps={(updates) =>
             store.upsertRecipe({
               ...recipe,
-              steps: recipe.steps.map((s) => (s.id === step.id ? step : s)),
+              steps: recipe.steps.map((s) => {
+                const update = updates.find((u) => u.id === s.id);
+                return update ? { ...s, ...update } : s;
+              }),
               updatedAt: new Date().toISOString(),
             })
           }

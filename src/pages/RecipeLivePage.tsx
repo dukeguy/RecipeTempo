@@ -141,7 +141,16 @@ export function RecipeLivePage({ store }: { store: RecipeStore }) {
         editable={!isPlaying}
         playheadMinutes={playheadMinutes}
         activeStepId={activeStep?.id ?? null}
-        onChangeStep={(step) => updateStep(step.id, step)}
+        onChangeSteps={(updates) =>
+          store.upsertRecipe({
+            ...recipe,
+            steps: recipe.steps.map((s) => {
+              const update = updates.find((u) => u.id === s.id);
+              return update ? { ...s, ...update } : s;
+            }),
+            updatedAt: new Date().toISOString(),
+          })
+        }
       />
     </div>
   );

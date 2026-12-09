@@ -14,6 +14,12 @@ export interface RecipeStep {
   instructions: string;
 }
 
+// A partial change to one step, keyed by id. Used when a single drag
+// gesture needs to update several steps at once (e.g. moving one step
+// also pushes others in the same lane out of its way) so the parent can
+// apply them all in a single, atomic state update.
+export type RecipeStepUpdate = Partial<Omit<RecipeStep, "id">> & { id: string };
+
 export interface Recipe {
   id: string;
   title: string;
