@@ -253,46 +253,6 @@ export function RecipeOverviewPage({ store }: { store: RecipeStore }) {
           }
         />
       </section>
-
-      {recipe.steps.length > 0 && (
-        <section className={styles.section}>
-          <h2 className={styles.sectionTitle}>Edit step details</h2>
-          <div className={styles.stepList}>
-            {[...recipe.steps]
-              .sort((a, b) => a.startMinutes - b.startMinutes)
-              .map((step) => (
-                <div key={step.id} className={styles.stepRow}>
-                  <Input
-                    value={step.title}
-                    onChange={(e) =>
-                      store.upsertRecipe({
-                        ...recipe,
-                        steps: recipe.steps.map((s) =>
-                          s.id === step.id ? { ...s, title: e.target.value } : s
-                        ),
-                        updatedAt: new Date().toISOString(),
-                      })
-                    }
-                    placeholder="Step title"
-                  />
-                  <Input
-                    value={step.instructions}
-                    onChange={(e) =>
-                      store.upsertRecipe({
-                        ...recipe,
-                        steps: recipe.steps.map((s) =>
-                          s.id === step.id ? { ...s, instructions: e.target.value } : s
-                        ),
-                        updatedAt: new Date().toISOString(),
-                      })
-                    }
-                    placeholder="Instructions"
-                  />
-                </div>
-              ))}
-          </div>
-        </section>
-      )}
     </div>
   );
 }

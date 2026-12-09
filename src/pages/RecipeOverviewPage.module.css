@@ -148,14 +148,3 @@
   font-size: 18px;
 }
 
-.stepList {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.stepRow {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-  gap: var(--space-2);
-}

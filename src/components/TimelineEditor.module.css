@@ -129,6 +129,50 @@
   margin: 0;
 }
 
+.blockTitleInput {
+  min-width: 0;
+  flex: 1 1 auto;
+  font-family: var(--font-family-display);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.25;
+  color: inherit;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  padding: 1px 3px;
+  margin: -1px -3px;
+  cursor: text;
+}
+
+.blockInstructionsInput {
+  min-width: 0;
+  width: 100%;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--muted-foreground);
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  padding: 1px 3px;
+  margin: -1px -3px;
+  resize: none;
+  cursor: text;
+}
+
+.blockTitleInput:hover,
+.blockInstructionsInput:hover {
+  background: rgba(0, 0, 0, 0.03);
+}
+
+.blockTitleInput:focus,
+.blockInstructionsInput:focus {
+  outline: none;
+  background: var(--background);
+  box-shadow: 0 0 0 1px var(--border);
+}
+
 .blockDuration {
   margin-top: auto;
   font-size: 11px;

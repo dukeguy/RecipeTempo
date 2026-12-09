@@ -438,7 +438,19 @@ export function TimelineEditor({
               onPointerDown={(event) => beginDrag("move", step, event)}
             >
               <div className={styles.blockHeader}>
-                <span className={styles.blockTitle}>{step.title || "Untitled step"}</span>
+                {editable ? (
+                  <input
+                    className={styles.blockTitleInput}
+                    value={step.title}
+                    placeholder="Step title"
+                    onPointerDown={(event) => event.stopPropagation()}
+                    onChange={(event) =>
+                      onChangeStepsRef.current?.([{ id: step.id, title: event.target.value }])
+                    }
+                  />
+                ) : (
+                  <span className={styles.blockTitle}>{step.title || "Untitled step"}</span>
+                )}
                 {editable && (
                   <button
                     type="button"
@@ -451,8 +463,21 @@ export function TimelineEditor({
                   </button>
                 )}
               </div>
-              {step.instructions && (
-                <p className={styles.blockInstructions}>{step.instructions}</p>
+              {editable ? (
+                <textarea
+                  className={styles.blockInstructionsInput}
+                  value={step.instructions}
+                  placeholder="Instructions"
+                  rows={2}
+                  onPointerDown={(event) => event.stopPropagation()}
+                  onChange={(event) =>
+                    onChangeStepsRef.current?.([{ id: step.id, instructions: event.target.value }])
+                  }
+                />
+              ) : (
+                step.instructions && (
+                  <p className={styles.blockInstructions}>{step.instructions}</p>
+                )
               )}
               <span className={styles.blockDuration}>{Math.round(effective.durationMinutes)} min</span>
               {editable && (
