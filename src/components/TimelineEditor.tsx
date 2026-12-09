@@ -4,7 +4,9 @@ import { Plus, Trash2 } from "lucide-react";
 import type { RecipeStep, RecipeStepUpdate } from "../lib/recipeTypes";
 import styles from "./TimelineEditor.module.css";
 
-const PIXELS_PER_MINUTE = 11;
+// Tall enough that even a short (e.g. 5-minute) step has room to show its
+// title, at least a couple of lines of instructions, and the duration label.
+const PIXELS_PER_MINUTE = 20;
 const MIN_DURATION = 1;
 const MIN_TRACK_MINUTES = 30;
 const SNAP_MINUTES = 1;
@@ -429,7 +431,7 @@ export function TimelineEditor({
               ].join(" ")}
               style={{
                 top: effective.startMinutes * PIXELS_PER_MINUTE,
-                height: Math.max(effective.durationMinutes * PIXELS_PER_MINUTE, 36),
+                height: Math.max(effective.durationMinutes * PIXELS_PER_MINUTE, 48),
                 left: `calc(${effective.lane * laneWidthPercent + layout.columnIndex * subWidthPercent}% + ${gutter}px)`,
                 width: `calc(${subWidthPercent}% - ${gutter * 2}px)`,
                 cursor: editable ? (isDragging ? "grabbing" : "grab") : "default",
