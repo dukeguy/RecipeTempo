@@ -11,6 +11,10 @@ const MIN_DURATION = 1;
 const MIN_TRACK_MINUTES = 30;
 const SNAP_MINUTES = 1;
 const RULER_INTERVAL_MINUTES = 10;
+// Below this, a lane's text starts wrapping to 2-3 words a line. Rather than
+// let lanes keep shrinking to fit a narrow screen, each lane keeps at least
+// this much width and the whole timeline scrolls horizontally instead.
+const MIN_LANE_WIDTH_PX = 220;
 
 interface DragState {
   mode: "move" | "resize";
@@ -423,7 +427,10 @@ export function TimelineEditor({
             </div>
           ))}
         </div>
-        <div className={styles.track} style={{ height: trackHeight }}>
+        <div
+          className={styles.track}
+          style={{ height: trackHeight, minWidth: laneCount * MIN_LANE_WIDTH_PX }}
+        >
           {typeof playheadMinutes === "number" && (
             <div
               className={styles.playhead}
@@ -469,7 +476,7 @@ export function TimelineEditor({
             ? { columnIndex: 0, columnCount: 1 }
             : layoutByStepId.get(step.id) ?? { columnIndex: 0, columnCount: 1 };
           const subWidthPercent = laneWidthPercent / layout.columnCount;
-          const gutter = layout.columnCount > 1 ? 3 : 6;
+          const gutter = layout.columnCount > 1 ? 2 : 4;
 
           return (
             <div

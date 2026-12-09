@@ -1,6 +1,10 @@
 .scrollArea {
   overflow-y: auto;
-  overflow-x: hidden;
+  /* Lanes refuse to shrink past MIN_LANE_WIDTH_PX (see TimelineEditor.tsx),
+     so on a narrow screen the track can end up wider than the viewport -
+     scroll it horizontally instead of squeezing every lane's text down to
+     a couple of words per line. */
+  overflow-x: auto;
   max-height: 80vh;
   width: 100%;
   min-width: 0;
@@ -13,8 +17,8 @@
 .trackRow {
   display: flex;
   align-items: flex-start;
-  width: 100%;
-  min-width: 0;
+  width: fit-content;
+  min-width: 100%;
 }
 
 .ruler {
@@ -49,8 +53,9 @@
 
 .track {
   position: relative;
-  width: 100%;
-  min-width: 0;
+  flex: 1 1 auto;
+  /* min-width is also set inline per-render, to laneCount * MIN_LANE_WIDTH_PX,
+     so it only shrinks down to a point before the row starts scrolling. */
 }
 
 .lanes {
@@ -110,7 +115,7 @@
   background: var(--card);
   border: 1px solid var(--border);
   box-shadow: var(--shadow-sm);
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-2);
   display: flex;
   flex-direction: column;
   gap: 4px;
