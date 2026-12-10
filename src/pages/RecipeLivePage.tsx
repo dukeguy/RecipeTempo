@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
-import { ArrowLeft, Play, Pause, RotateCcw, RotateCw, SkipBack } from "lucide-react";
+import { ArrowLeft, Play, Pause, RotateCcw, RotateCw, SkipBack, StepBack, StepForward } from "lucide-react";
 import type { RecipeStore } from "../lib/useRecipeStore";
 import { effectiveLaneCount } from "../lib/recipeTypes";
 import { Button } from "../components/ui/Button";
@@ -123,6 +123,24 @@ export function RecipeLivePage({ store }: { store: RecipeStore }) {
     );
   };
 
+  // The distinct points in time where some step starts, across every lane -
+  // these are the "stops" the previous/next step buttons jump between,
+  // rather than a fixed time increment like the 1-minute rewind/fast-
+  // forward buttons.
+  const stepStartMinutes = Array.from(new Set(recipe.steps.map((s) => s.startMinutes))).sort(
+    (a, b) => a - b
+  );
+
+  const goToPreviousStep = () => {
+    const previous = [...stepStartMinutes].reverse().find((t) => t < playheadMinutes - 1 / 60);
+    setPlayheadSeconds((previous ?? 0) * 60);
+  };
+
+  const goToNextStep = () => {
+    const next = stepStartMinutes.find((t) => t > playheadMinutes + 1 / 60);
+    setPlayheadSeconds((next ?? totalMinutes) * 60);
+  };
+
   const restart = () => {
     warnedStepIds.current.clear();
     previousPlayheadMinutesRef.current = 0;
@@ -148,6 +166,14 @@ export function RecipeLivePage({ store }: { store: RecipeStore }) {
         >
           <SkipBack size={16} />
         </Button>
+        <Button
+          variant="outline"
+          size="icon"
+          onClick={goToPreviousStep}
+          aria-label="Previous step"
+        >
+          <StepBack size={16} />
+        </Button>
         <Button variant="outline" size="icon" onClick={() => seek(-1)} aria-label="Rewind 1 minute">
           <RotateCcw size={16} />
         </Button>
@@ -161,6 +187,9 @@ export function RecipeLivePage({ store }: { store: RecipeStore }) {
         </Button>
         <Button variant="outline" size="icon" onClick={() => seek(1)} aria-label="Fast-forward 1 minute">
           <RotateCw size={16} />
+        </Button>
+        <Button variant="outline" size="icon" onClick={goToNextStep} aria-label="Next step">
+          <StepForward size={16} />
         </Button>
         <span className={styles.clock}>
           {formatClock(playheadSeconds)} <span className={styles.clockSeparator}>/</span>{" "}
