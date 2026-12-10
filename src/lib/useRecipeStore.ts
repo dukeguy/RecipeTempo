@@ -5,16 +5,19 @@ import type { Recipe } from "./recipeTypes";
 const STORAGE_KEY = "recipetempo.recipes.v1";
 
 // Recipes saved before difficulty/meal type/cuisine/diet fields existed are
-// missing them entirely - fill in safe defaults so the rest of the app never
-// has to guard against undefined here.
+// missing them entirely (even though the Recipe type says they can't be) -
+// fill in safe defaults so the rest of the app never has to guard against
+// that here. Spreading `recipe` first and overriding each field with `??`
+// (rather than the other way round) means a genuinely missing field falls
+// back to its default even though TypeScript assumes it's always present.
 function withDefaults(recipe: Recipe): Recipe {
   return {
-    difficulty: null,
-    mealType: null,
-    cuisine: "",
-    isVegetarian: false,
-    isVegan: false,
     ...recipe,
+    difficulty: recipe.difficulty ?? null,
+    mealType: recipe.mealType ?? null,
+    cuisine: recipe.cuisine ?? "",
+    isVegetarian: recipe.isVegetarian ?? false,
+    isVegan: recipe.isVegan ?? false,
   };
 }
 
