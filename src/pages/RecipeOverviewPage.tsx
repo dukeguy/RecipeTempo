@@ -7,8 +7,13 @@ import {
   generateLocalId,
   recipeTotalMinutes,
   formatMinutes,
+  DIFFICULTY_OPTIONS,
+  MEAL_TYPE_OPTIONS,
+  type Difficulty,
+  type MealType,
 } from "../lib/recipeTypes";
 import { Input } from "../components/ui/Input";
+import { Select } from "../components/ui/Select";
 import { Button } from "../components/ui/Button";
 import { IngredientEditor } from "../components/IngredientEditor";
 import { TimelineEditor } from "../components/TimelineEditor";
@@ -55,6 +60,46 @@ export function RecipeOverviewPage({ store }: { store: RecipeStore }) {
 
   const handleServingsChange = (value: string) => {
     store.upsertRecipe({ ...recipe, servings: value, updatedAt: new Date().toISOString() });
+  };
+
+  const handleDifficultyChange = (value: string) => {
+    store.upsertRecipe({
+      ...recipe,
+      difficulty: (value || null) as Difficulty | null,
+      updatedAt: new Date().toISOString(),
+    });
+  };
+
+  const handleMealTypeChange = (value: string) => {
+    store.upsertRecipe({
+      ...recipe,
+      mealType: (value || null) as MealType | null,
+      updatedAt: new Date().toISOString(),
+    });
+  };
+
+  const handleCuisineChange = (value: string) => {
+    store.upsertRecipe({ ...recipe, cuisine: value, updatedAt: new Date().toISOString() });
+  };
+
+  const handleVegetarianChange = (checked: boolean) => {
+    store.upsertRecipe({
+      ...recipe,
+      isVegetarian: checked,
+      // Vegan implies vegetarian - unchecking vegetarian while vegan is set
+      // doesn't make sense, so clear vegan too in that case.
+      isVegan: checked ? recipe.isVegan : false,
+      updatedAt: new Date().toISOString(),
+    });
+  };
+
+  const handleVeganChange = (checked: boolean) => {
+    store.upsertRecipe({
+      ...recipe,
+      isVegan: checked,
+      isVegetarian: checked ? true : recipe.isVegetarian,
+      updatedAt: new Date().toISOString(),
+    });
   };
 
   const MIN_LANES = 1;
@@ -158,12 +203,70 @@ export function RecipeOverviewPage({ store }: { store: RecipeStore }) {
           <label className={styles.metaField}>
             Servings
             <Input
+              className={styles.servingsInput}
               value={recipe.servings}
               onChange={(e) => handleServingsChange(e.target.value)}
               placeholder="4"
             />
           </label>
+          <label className={styles.metaField}>
+            Difficulty
+            <Select
+              className={styles.metaSelect}
+              value={recipe.difficulty ?? ""}
+              onChange={(e) => handleDifficultyChange(e.target.value)}
+            >
+              <option value="">Not set</option>
+              {DIFFICULTY_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </Select>
+          </label>
+          <label className={styles.metaField}>
+            Meal type
+            <Select
+              className={styles.metaSelect}
+              value={recipe.mealType ?? ""}
+              onChange={(e) => handleMealTypeChange(e.target.value)}
+            >
+              <option value="">Not set</option>
+              {MEAL_TYPE_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </Select>
+          </label>
+          <label className={styles.metaField}>
+            Cuisine
+            <Input
+              className={styles.cuisineInput}
+              value={recipe.cuisine ?? ""}
+              onChange={(e) => handleCuisineChange(e.target.value)}
+              placeholder="e.g. Italian"
+            />
+          </label>
           <span className={styles.totalTime}>{formatMinutes(totalMinutes)} total</span>
+        </div>
+        <div className={styles.dietRow}>
+          <label className={styles.checkboxField}>
+            <input
+              type="checkbox"
+              checked={!!recipe.isVegetarian}
+              onChange={(e) => handleVegetarianChange(e.target.checked)}
+            />
+            Vegetarian
+          </label>
+          <label className={styles.checkboxField}>
+            <input
+              type="checkbox"
+              checked={!!recipe.isVegan}
+              onChange={(e) => handleVeganChange(e.target.checked)}
+            />
+            Vegan
+          </label>
         </div>
       </div>
 

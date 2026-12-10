@@ -5,6 +5,26 @@ export interface Ingredient {
   unit: string;
 }
 
+export type Difficulty = "easy" | "medium" | "hard" | "impossible";
+
+export const DIFFICULTY_OPTIONS: { value: Difficulty; label: string }[] = [
+  { value: "easy", label: "Easy" },
+  { value: "medium", label: "Medium" },
+  { value: "hard", label: "Hard" },
+  { value: "impossible", label: "Impossible" },
+];
+
+export type MealType = "breakfast" | "lunch" | "dinner" | "snack" | "starter" | "dessert";
+
+export const MEAL_TYPE_OPTIONS: { value: MealType; label: string }[] = [
+  { value: "breakfast", label: "Breakfast" },
+  { value: "lunch", label: "Lunch" },
+  { value: "dinner", label: "Dinner" },
+  { value: "snack", label: "Snack" },
+  { value: "starter", label: "Starter" },
+  { value: "dessert", label: "Dessert" },
+];
+
 export interface RecipeStep {
   id: string;
   lane: number;
@@ -27,6 +47,11 @@ export interface Recipe {
   servings: string;
   laneCount: number;
   isFavourite: boolean;
+  difficulty: Difficulty | null;
+  mealType: MealType | null;
+  cuisine: string;
+  isVegetarian: boolean;
+  isVegan: boolean;
   ingredients: Ingredient[];
   steps: RecipeStep[];
   createdAt: string;
@@ -74,6 +99,11 @@ export function emptyRecipe(): Recipe {
     servings: "",
     laneCount: 2,
     isFavourite: false,
+    difficulty: null,
+    mealType: null,
+    cuisine: "",
+    isVegetarian: false,
+    isVegan: false,
     ingredients: [],
     steps: [],
     createdAt: now,

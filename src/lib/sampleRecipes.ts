@@ -8,6 +8,11 @@ export const sampleRecipes: Recipe[] = [
     servings: "6",
     laneCount: 3,
     isFavourite: false,
+    difficulty: "medium",
+    mealType: "dinner",
+    cuisine: "Italian",
+    isVegetarian: false,
+    isVegan: false,
     ingredients: [
       { id: "ingredient_mxg3nu9p_dv1d8o", name: "Cooking Oil", quantity: "1", unit: "tbsp" },
       { id: "ingredient_mxg3nu9p_i5jjj8", name: "rashers smoked streaky bacon", quantity: "4", unit: "" },

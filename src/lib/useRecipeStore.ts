@@ -4,6 +4,20 @@ import type { Recipe } from "./recipeTypes";
 
 const STORAGE_KEY = "recipetempo.recipes.v1";
 
+// Recipes saved before difficulty/meal type/cuisine/diet fields existed are
+// missing them entirely - fill in safe defaults so the rest of the app never
+// has to guard against undefined here.
+function withDefaults(recipe: Recipe): Recipe {
+  return {
+    difficulty: null,
+    mealType: null,
+    cuisine: "",
+    isVegetarian: false,
+    isVegan: false,
+    ...recipe,
+  };
+}
+
 function loadFromStorage(): Recipe[] {
   if (typeof window === "undefined") return [];
   try {
@@ -11,7 +25,7 @@ function loadFromStorage(): Recipe[] {
     if (!raw) return sampleRecipes;
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return sampleRecipes;
-    return parsed as Recipe[];
+    return (parsed as Recipe[]).map(withDefaults);
   } catch {
     return sampleRecipes;
   }
@@ -85,11 +99,12 @@ export function useRecipeStore() {
   }, []);
 
   const upsertRecipe = useCallback((recipe: Recipe) => {
+    const normalized = withDefaults(recipe);
     setRecipes((prev) => {
-      const index = prev.findIndex((r) => r.id === recipe.id);
-      if (index === -1) return [...prev, recipe];
+      const index = prev.findIndex((r) => r.id === normalized.id);
+      if (index === -1) return [...prev, normalized];
       const next = [...prev];
-      next[index] = recipe;
+      next[index] = normalized;
       return next;
     });
   }, []);
@@ -116,9 +131,10 @@ export function useRecipeStore() {
       const next = [...prev];
       for (const incoming of recipesToImport) {
         if (!incoming || typeof incoming !== "object" || !("id" in incoming)) continue;
-        const index = next.findIndex((r) => r.id === incoming.id);
-        if (index === -1) next.push(incoming);
-        else next[index] = incoming;
+        const normalized = withDefaults(incoming);
+        const index = next.findIndex((r) => r.id === normalized.id);
+        if (index === -1) next.push(normalized);
+        else next[index] = normalized;
       }
       return next;
     });
