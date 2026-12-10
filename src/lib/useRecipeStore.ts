@@ -13,6 +13,7 @@ const STORAGE_KEY = "recipetempo.recipes.v1";
 function withDefaults(recipe: Recipe): Recipe {
   return {
     ...recipe,
+    description: recipe.description ?? "",
     difficulty: recipe.difficulty ?? null,
     mealType: recipe.mealType ?? null,
     cuisine: recipe.cuisine ?? "",

@@ -36,6 +36,7 @@ export function RecipeCard({ recipe, onToggleFavourite }: RecipeCardProps) {
           <Star size={16} fill={recipe.isFavourite ? "currentColor" : "none"} />
         </button>
       </div>
+      {recipe.description && <p className={styles.description}>{recipe.description}</p>}
       <div className={styles.meta}>
         <span className={styles.metaItem}>
           <Clock size={13} />

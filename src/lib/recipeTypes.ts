@@ -81,6 +81,7 @@ export type RecipeStepUpdate = Partial<Omit<RecipeStep, "id">> & { id: string };
 export interface Recipe {
   id: string;
   title: string;
+  description: string;
   sourceUrl: string | null;
   servings: string;
   laneCount: number;
@@ -137,6 +138,7 @@ export function effectiveLaneCount(
 export function isRecipeBlank(recipe: Recipe): boolean {
   return (
     recipe.title.trim() === "" &&
+    recipe.description.trim() === "" &&
     recipe.sourceUrl === null &&
     recipe.servings.trim() === "" &&
     recipe.laneCount === 2 &&
@@ -156,6 +158,7 @@ export function emptyRecipe(): Recipe {
   return {
     id: generateLocalId("recipe"),
     title: "",
+    description: "",
     sourceUrl: null,
     servings: "",
     laneCount: 2,

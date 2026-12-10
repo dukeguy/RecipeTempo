@@ -63,6 +63,19 @@
   border-color: transparent;
 }
 
+.descriptionInput {
+  font-size: 14px;
+  color: var(--muted-foreground);
+  border: none;
+  background: transparent;
+  padding-left: 0;
+  min-height: 0;
+  resize: vertical;
+}
+.descriptionInput:focus {
+  box-shadow: none;
+}
+
 .sourceRow {
   display: flex;
   align-items: center;

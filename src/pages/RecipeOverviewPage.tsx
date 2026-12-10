@@ -21,6 +21,7 @@ import {
 import { parseQuantity, scaleIngredients } from "../lib/quantity";
 import { convertIngredientsUnits } from "../lib/unitConversion";
 import { Input } from "../components/ui/Input";
+import { Textarea } from "../components/ui/Textarea";
 import { Select } from "../components/ui/Select";
 import { Button } from "../components/ui/Button";
 import { ToggleGroup, ToggleGroupItem } from "../components/ui/ToggleGroup";
@@ -87,6 +88,10 @@ export function RecipeOverviewPage({ store }: { store: RecipeStore }) {
 
   const handleTitleChange = (value: string) => {
     store.upsertRecipe({ ...recipe, title: value, updatedAt: new Date().toISOString() });
+  };
+
+  const handleDescriptionChange = (value: string) => {
+    store.upsertRecipe({ ...recipe, description: value, updatedAt: new Date().toISOString() });
   };
 
   const handleSourceUrlChange = (value: string) => {
@@ -243,6 +248,13 @@ export function RecipeOverviewPage({ store }: { store: RecipeStore }) {
           value={recipe.title}
           onChange={(e) => handleTitleChange(e.target.value)}
           placeholder="Recipe name"
+        />
+        <Textarea
+          className={styles.descriptionInput}
+          value={recipe.description}
+          onChange={(e) => handleDescriptionChange(e.target.value)}
+          placeholder="Add a short description (optional)"
+          rows={2}
         />
         <div className={styles.sourceRow}>
           <Link2 size={13} className={styles.sourceIcon} />

@@ -4,6 +4,7 @@ export const sampleRecipes: Recipe[] = [
   {
     "id": "recipe_mxg3nu9q_zpu1x6",
     "title": "Spaghetti Bolognese",
+    "description": "",
     "sourceUrl": "https://www.bbcgoodfood.com/recipes/best-spaghetti-bolognese-recipe",
     "servings": "6",
     "laneCount": 4,
@@ -289,6 +290,7 @@ export const sampleRecipes: Recipe[] = [
   {
     "id": "recipe_mxhdr4t7_686rdh",
     "title": "Creamy Salmon, Leek & Potato Traybake",
+    "description": "",
     "sourceUrl": "https://www.bbcgoodfood.com/recipes/creamy-salmon-leek-potato-traybake",
     "servings": "2",
     "laneCount": 2,
@@ -456,6 +458,7 @@ export const sampleRecipes: Recipe[] = [
   {
     "id": "recipe_mxhg85lo_dntpy7",
     "title": "Tomato & Mascarpone Risotto",
+    "description": "",
     "sourceUrl": "https://www.bbcgoodfood.com/recipes/tomato-mascarpone-risotto",
     "servings": "2",
     "laneCount": 2,
@@ -598,6 +601,7 @@ export const sampleRecipes: Recipe[] = [
   {
     "id": "recipe_mxhhiia7_sodtus",
     "title": "Sweet and Sour Chicken Stir-Fry",
+    "description": "",
     "sourceUrl": "https://www.allrecipes.com/recipe/17747/sweet-and-sour-chicken-iii",
     "servings": "4",
     "laneCount": 2,
@@ -761,6 +765,7 @@ export const sampleRecipes: Recipe[] = [
   {
     "id": "recipe_ca7ac51f-97a2-453d-8f9d-7f1b957aea53",
     "title": "Boiled Rice",
+    "description": "",
     "sourceUrl": "https://www.amazon.co.uk/Dishoom-Bombay-Love-Shamil-Thakrar-ebook",
     "servings": "4",
     "laneCount": 2,
@@ -878,6 +883,7 @@ export const sampleRecipes: Recipe[] = [
   {
     "id": "recipe_9889ff0c-fef1-45ff-89f4-3891b0adc59e",
     "title": "Lime and Coriander Chicken",
+    "description": "",
     "sourceUrl": "https://www.nigella.com/recipes/lime-and-coriander-chicken",
     "servings": "2",
     "laneCount": 2,
@@ -993,6 +999,7 @@ export const sampleRecipes: Recipe[] = [
   {
     "id": "recipe_mxhmmujl_nro9gf",
     "title": "Vegan Shepherd’s Pie",
+    "description": "",
     "sourceUrl": "https://www.allrecipes.com/recipe/180735/traditional-style-vegan-shepherds-pie",
     "servings": "6",
     "laneCount": 2,
