@@ -6,6 +6,11 @@ import styles from "./FaqPage.module.css";
 // pair; add, remove or reorder as needed.
 const FAQ_ITEMS: { question: string; answer: string }[] = [
   {
+    question: "What is this all about?",
+    answer:
+      "Most recipes you find are inconsistent, and honestly, a bit rubbish. Ours aim to be the opposite: full, comprehensive instructions covering every step, every piece of equipment, and exactly when to use, start or stop it. Once you've got your ingredients together, you can start cooking right away. But the real point of RecipeTempo is that you can edit any recipe to suit you - stretch or shrink any step's duration to match your own pace, and edit, expand, shrink or move any step wherever it needs to go. Every change saves instantly, so you can come back another day and find your own personalised version waiting for you. Take the time to get a new recipe's steps right for you the first time you cook it, and every time after that becomes a breeze. Have a look through the included example recipes to see what we mean, and once you've built something you're proud of, use the Share button to send it to a friend. Good luck!",
+  },
+  {
     question: "Where is my recipe data stored?",
     answer:
       "Everything you add lives in your browser's own local storage on this device - there's no account and nothing is sent to a server, except when you import a recipe from a web page URL.",
