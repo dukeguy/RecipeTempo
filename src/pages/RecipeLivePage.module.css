@@ -61,6 +61,21 @@
   font-weight: 500;
 }
 
+.speedBar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.speedLabel {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
 .finishedBanner {
   background: var(--accent);
   color: var(--accent-foreground);

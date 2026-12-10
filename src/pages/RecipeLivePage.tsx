@@ -1,12 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
-import { ArrowLeft, Play, Pause, RotateCcw, RotateCw } from "lucide-react";
+import { ArrowLeft, Play, Pause, RotateCcw, RotateCw, SkipBack } from "lucide-react";
 import type { RecipeStore } from "../lib/useRecipeStore";
 import { effectiveLaneCount } from "../lib/recipeTypes";
 import { Button } from "../components/ui/Button";
+import { ToggleGroup, ToggleGroupItem } from "../components/ui/ToggleGroup";
 import { TimelineEditor } from "../components/TimelineEditor";
 import { playChime, announce } from "../lib/audioCues";
 import styles from "./RecipeLivePage.module.css";
+
+const SPEED_OPTIONS = [1, 2, 4, 8] as const;
 
 const TICK_MS = 250;
 
@@ -27,8 +30,11 @@ export function RecipeLivePage({ store }: { store: RecipeStore }) {
     [store.recipes, recipeId]
   );
 
+  // Starts going automatically the moment you land on this page - no need
+  // to press play after "Start cooking".
+  const [isPlaying, setIsPlaying] = useState(true);
   const [playheadSeconds, setPlayheadSeconds] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(false);
+  const [speed, setSpeed] = useState<number>(1);
   const warnedStepIds = useRef<Set<string>>(new Set());
   const lastTickRef = useRef<number | null>(null);
   const previousPlayheadMinutesRef = useRef(0);
@@ -42,11 +48,11 @@ export function RecipeLivePage({ store }: { store: RecipeStore }) {
       const now = performance.now();
       const last = lastTickRef.current ?? now;
       lastTickRef.current = now;
-      const deltaSeconds = (now - last) / 1000;
+      const deltaSeconds = ((now - last) / 1000) * speed;
       setPlayheadSeconds((prev) => prev + deltaSeconds);
     }, TICK_MS);
     return () => clearInterval(interval);
-  }, [isPlaying]);
+  }, [isPlaying, speed]);
 
   // Fires the "coming up" chime + spoken alert exactly once per step, the
   // moment the playhead crosses one minute before that step's start.
@@ -83,6 +89,17 @@ export function RecipeLivePage({ store }: { store: RecipeStore }) {
     previousPlayheadMinutesRef.current = playheadMinutes;
   }, [playheadSeconds, recipe]);
 
+  // Stop the clock once the recipe runs out rather than letting it keep
+  // ticking (and re-triggering "coming up" checks) past the last step.
+  useEffect(() => {
+    if (!recipe || !isPlaying) return;
+    const totalM = Math.max(
+      ...recipe.steps.map((s) => s.startMinutes + s.durationMinutes),
+      1
+    );
+    if (playheadSeconds / 60 >= totalM) setIsPlaying(false);
+  }, [playheadSeconds, recipe, isPlaying]);
+
   if (!recipe) {
     return <div className={styles.page}>Loading...</div>;
   }
@@ -106,6 +123,12 @@ export function RecipeLivePage({ store }: { store: RecipeStore }) {
     );
   };
 
+  const restart = () => {
+    warnedStepIds.current.clear();
+    previousPlayheadMinutesRef.current = 0;
+    setPlayheadSeconds(0);
+  };
+
   return (
     <div className={styles.page}>
       <div className={styles.topBar}>
@@ -117,6 +140,14 @@ export function RecipeLivePage({ store }: { store: RecipeStore }) {
       </div>
 
       <div className={styles.transportBar}>
+        <Button
+          variant="outline"
+          size="icon"
+          onClick={restart}
+          aria-label="Restart from the beginning"
+        >
+          <SkipBack size={16} />
+        </Button>
         <Button variant="outline" size="icon" onClick={() => seek(-1)} aria-label="Rewind 1 minute">
           <RotateCcw size={16} />
         </Button>
@@ -135,6 +166,17 @@ export function RecipeLivePage({ store }: { store: RecipeStore }) {
           {formatClock(playheadSeconds)} <span className={styles.clockSeparator}>/</span>{" "}
           {formatClock(totalMinutes * 60)}
         </span>
+      </div>
+
+      <div className={styles.speedBar}>
+        <span className={styles.speedLabel}>Speed</span>
+        <ToggleGroup value={String(speed)} onValueChange={(value) => setSpeed(Number(value))}>
+          {SPEED_OPTIONS.map((option) => (
+            <ToggleGroupItem key={option} value={String(option)}>
+              {option}x
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
       </div>
 
       {isFinished && <p className={styles.finishedBanner}>All done — enjoy!</p>}
