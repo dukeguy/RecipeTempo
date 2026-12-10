@@ -13,7 +13,7 @@ const FAQ_ITEMS: { question: string; answer: string }[] = [
   {
     question: "Why did importing a recipe from a URL fail?",
     answer:
-      "Some sites block automated requests for fetching their pages. RecipeTempo retries once automatically, but if the site keeps blocking it, you can add the recipe by hand instead with \"New recipe\".",
+      "Some sites block automated requests for fetching their pages. RecipeTempo retries once automatically, but if the site keeps blocking it (you should try the import button 3/4 times before giving up), you can add the recipe by hand instead with \"New recipe\".",
   },
   {
     question: "What's the difference between Metric and US units?",
