@@ -163,13 +163,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return;
   }
 
-  // Many recipe sites (allrecipes.com and others) serve a different, often
-  // unhelpful response for a URL with a trailing slash than for the exact
-  // same page without one. Strip it (but leave a bare "/" path alone) so a
-  // trailing slash pasted in from the address bar doesn't break the import.
+  // Normalize the URL before fetching it. A link copied from a site's own
+  // "share" button (as opposed to typed/pasted from the address bar) often
+  // carries tracking query parameters (utm_source, ref, clickid, ...) and
+  // sometimes a trailing slash alongside them - stripping only the slash
+  // left the tracking params in place, which is the more likely reason a
+  // shared allrecipes.com link was still getting rejected even once the
+  // slash itself was removed.
   if (parsedUrl.pathname.length > 1 && parsedUrl.pathname.endsWith("/")) {
     parsedUrl.pathname = parsedUrl.pathname.replace(/\/+$/, "");
   }
+  parsedUrl.search = "";
+  parsedUrl.hash = "";
 
   try {
     const response = await fetch(parsedUrl.toString(), {
