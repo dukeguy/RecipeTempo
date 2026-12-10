@@ -177,17 +177,30 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   parsedUrl.hash = "";
 
   try {
-    const response = await fetch(parsedUrl.toString(), {
-      headers: {
-        "User-Agent":
-          "Mozilla/5.0 (compatible; RecipeTempoBot/1.0; +https://recipetempo.app)",
-        Accept: "text/html",
-      },
-      redirect: "follow",
-    });
+    // Some sites' bot-protection appears to block intermittently rather
+    // than consistently (an immediate retry of the exact same request can
+    // succeed where the first one got a 403/429/5xx) - so retry a couple of
+    // times with a short pause before giving up, rather than failing on
+    // the first bad response.
+    const MAX_ATTEMPTS = 2;
+    let response: Response | null = null;
+    for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+      response = await fetch(parsedUrl.toString(), {
+        headers: {
+          "User-Agent":
+            "Mozilla/5.0 (compatible; RecipeTempoBot/1.0; +https://recipetempo.app)",
+          Accept: "text/html",
+        },
+        redirect: "follow",
+      });
+      if (response.ok || attempt === MAX_ATTEMPTS) break;
+      await new Promise((resolve) => setTimeout(resolve, 600));
+    }
 
-    if (!response.ok) {
-      res.status(200).json({ error: `The site responded with status ${response.status}.` });
+    if (!response || !response.ok) {
+      res.status(200).json({
+        error: `The site responded with status ${response?.status ?? "unknown"}.`,
+      });
       return;
     }
 
