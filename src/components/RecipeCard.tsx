@@ -1,7 +1,13 @@
 import { Link } from "react-router-dom";
-import { Star, Clock, Carrot, Users, ChefHat, UtensilsCrossed, Globe, Leaf } from "lucide-react";
+import { Star, Clock, Carrot, Users, ChefHat, UtensilsCrossed, Globe, Leaf, ShieldCheck } from "lucide-react";
 import type { Recipe } from "../lib/recipeTypes";
-import { recipeTotalMinutes, formatMinutes, DIFFICULTY_OPTIONS, MEAL_TYPE_OPTIONS } from "../lib/recipeTypes";
+import {
+  recipeTotalMinutes,
+  formatMinutes,
+  DIFFICULTY_OPTIONS,
+  MEAL_TYPE_OPTIONS,
+  FREE_FROM_OPTIONS,
+} from "../lib/recipeTypes";
 import styles from "./RecipeCard.module.css";
 
 const DIFFICULTY_LABELS = Object.fromEntries(
@@ -10,6 +16,10 @@ const DIFFICULTY_LABELS = Object.fromEntries(
 
 const MEAL_TYPE_LABELS = Object.fromEntries(
   MEAL_TYPE_OPTIONS.map((option) => [option.value, option.label])
+);
+
+const FREE_FROM_LABELS = Object.fromEntries(
+  FREE_FROM_OPTIONS.map((option) => [option.value, option.label])
 );
 
 interface RecipeCardProps {
@@ -52,7 +62,12 @@ export function RecipeCard({ recipe, onToggleFavourite }: RecipeCardProps) {
           </span>
         )}
       </div>
-      {(recipe.difficulty || recipe.mealType || recipe.cuisine || recipe.isVegetarian || recipe.isVegan) && (
+      {(recipe.difficulty ||
+        recipe.mealType ||
+        recipe.cuisine ||
+        recipe.isVegetarian ||
+        recipe.isVegan ||
+        recipe.freeFrom.length > 0) && (
         <div className={styles.badgeRow}>
           {recipe.difficulty && (
             <span className={styles.badge}>
@@ -85,6 +100,12 @@ export function RecipeCard({ recipe, onToggleFavourite }: RecipeCardProps) {
               </span>
             )
           )}
+          {recipe.freeFrom.map((tag) => (
+            <span key={tag} className={styles.badge}>
+              <ShieldCheck size={11} />
+              {FREE_FROM_LABELS[tag]}-free
+            </span>
+          ))}
         </div>
       )}
     </Link>

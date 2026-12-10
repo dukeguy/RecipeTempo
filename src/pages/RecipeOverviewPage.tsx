@@ -9,8 +9,10 @@ import {
   formatMinutes,
   DIFFICULTY_OPTIONS,
   MEAL_TYPE_OPTIONS,
+  FREE_FROM_OPTIONS,
   type Difficulty,
   type MealType,
+  type FreeFromTag,
 } from "../lib/recipeTypes";
 import { Input } from "../components/ui/Input";
 import { Select } from "../components/ui/Select";
@@ -89,6 +91,16 @@ export function RecipeOverviewPage({ store }: { store: RecipeStore }) {
       // Vegan implies vegetarian - unchecking vegetarian while vegan is set
       // doesn't make sense, so clear vegan too in that case.
       isVegan: checked ? recipe.isVegan : false,
+      updatedAt: new Date().toISOString(),
+    });
+  };
+
+  const handleFreeFromToggle = (tag: FreeFromTag, checked: boolean) => {
+    store.upsertRecipe({
+      ...recipe,
+      freeFrom: checked
+        ? [...recipe.freeFrom, tag]
+        : recipe.freeFrom.filter((t) => t !== tag),
       updatedAt: new Date().toISOString(),
     });
   };
@@ -267,6 +279,19 @@ export function RecipeOverviewPage({ store }: { store: RecipeStore }) {
             />
             Vegan
           </label>
+        </div>
+        <div className={styles.freeFromRow}>
+          <span className={styles.freeFromLabel}>Free from</span>
+          {FREE_FROM_OPTIONS.map((option) => (
+            <label key={option.value} className={styles.checkboxField}>
+              <input
+                type="checkbox"
+                checked={recipe.freeFrom.includes(option.value)}
+                onChange={(e) => handleFreeFromToggle(option.value, e.target.checked)}
+              />
+              {option.label}
+            </label>
+          ))}
         </div>
       </div>
 

@@ -25,6 +25,29 @@ export const MEAL_TYPE_OPTIONS: { value: MealType; label: string }[] = [
   { value: "dessert", label: "Dessert" },
 ];
 
+export type FreeFromTag =
+  | "gluten"
+  | "dairy"
+  | "egg"
+  | "nuts"
+  | "peanuts"
+  | "soy"
+  | "fish"
+  | "shellfish"
+  | "sesame";
+
+export const FREE_FROM_OPTIONS: { value: FreeFromTag; label: string }[] = [
+  { value: "gluten", label: "Gluten" },
+  { value: "dairy", label: "Dairy" },
+  { value: "egg", label: "Egg" },
+  { value: "nuts", label: "Nuts" },
+  { value: "peanuts", label: "Peanuts" },
+  { value: "soy", label: "Soy" },
+  { value: "fish", label: "Fish" },
+  { value: "shellfish", label: "Shellfish" },
+  { value: "sesame", label: "Sesame" },
+];
+
 export interface RecipeStep {
   id: string;
   lane: number;
@@ -52,6 +75,7 @@ export interface Recipe {
   cuisine: string;
   isVegetarian: boolean;
   isVegan: boolean;
+  freeFrom: FreeFromTag[];
   ingredients: Ingredient[];
   steps: RecipeStep[];
   createdAt: string;
@@ -104,6 +128,7 @@ export function emptyRecipe(): Recipe {
     cuisine: "",
     isVegetarian: false,
     isVegan: false,
+    freeFrom: [],
     ingredients: [],
     steps: [],
     createdAt: now,

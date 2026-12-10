@@ -139,6 +139,21 @@
   flex-wrap: wrap;
 }
 
+.freeFromRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.freeFromLabel {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted-foreground);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
 .checkboxField {
   display: inline-flex;
   align-items: center;

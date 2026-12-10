@@ -18,6 +18,7 @@ function withDefaults(recipe: Recipe): Recipe {
     cuisine: recipe.cuisine ?? "",
     isVegetarian: recipe.isVegetarian ?? false,
     isVegan: recipe.isVegan ?? false,
+    freeFrom: recipe.freeFrom ?? [],
   };
 }
 

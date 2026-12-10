@@ -1,7 +1,12 @@
 import { useMemo, useState } from "react";
 import { Search, Upload, Download } from "lucide-react";
 import type { RecipeStore } from "../lib/useRecipeStore";
-import { DIFFICULTY_OPTIONS, MEAL_TYPE_OPTIONS } from "../lib/recipeTypes";
+import {
+  DIFFICULTY_OPTIONS,
+  MEAL_TYPE_OPTIONS,
+  FREE_FROM_OPTIONS,
+  type FreeFromTag,
+} from "../lib/recipeTypes";
 import { Input } from "../components/ui/Input";
 import { Select } from "../components/ui/Select";
 import { Button } from "../components/ui/Button";
@@ -18,6 +23,7 @@ export function RecipesHomePage({ store }: { store: RecipeStore }) {
   const [difficultyFilter, setDifficultyFilter] = useState("all");
   const [mealTypeFilter, setMealTypeFilter] = useState("all");
   const [cuisineFilter, setCuisineFilter] = useState("all");
+  const [freeFromFilter, setFreeFromFilter] = useState<FreeFromTag | "all">("all");
   const [vegetarianOnly, setVegetarianOnly] = useState(false);
   const [veganOnly, setVeganOnly] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
@@ -38,6 +44,7 @@ export function RecipesHomePage({ store }: { store: RecipeStore }) {
       if (difficultyFilter !== "all" && recipe.difficulty !== difficultyFilter) return false;
       if (mealTypeFilter !== "all" && recipe.mealType !== mealTypeFilter) return false;
       if (cuisineFilter !== "all" && recipe.cuisine !== cuisineFilter) return false;
+      if (freeFromFilter !== "all" && !recipe.freeFrom.includes(freeFromFilter)) return false;
       if (vegetarianOnly && !recipe.isVegetarian) return false;
       if (veganOnly && !recipe.isVegan) return false;
       if (!normalizedQuery) return true;
@@ -49,6 +56,7 @@ export function RecipesHomePage({ store }: { store: RecipeStore }) {
         recipe.cuisine ?? "",
         recipe.isVegetarian ? "vegetarian" : "",
         recipe.isVegan ? "vegan" : "",
+        ...recipe.freeFrom.map((tag) => `${tag} free`),
       ]
         .join(" ")
         .toLowerCase();
@@ -61,6 +69,7 @@ export function RecipesHomePage({ store }: { store: RecipeStore }) {
     difficultyFilter,
     mealTypeFilter,
     cuisineFilter,
+    freeFromFilter,
     vegetarianOnly,
     veganOnly,
   ]);
@@ -124,6 +133,17 @@ export function RecipesHomePage({ store }: { store: RecipeStore }) {
           {cuisineOptions.map((cuisine) => (
             <option key={cuisine} value={cuisine}>
               {cuisine}
+            </option>
+          ))}
+        </Select>
+        <Select
+          value={freeFromFilter}
+          onChange={(e) => setFreeFromFilter(e.target.value as FreeFromTag | "all")}
+        >
+          <option value="all">Any free-from</option>
+          {FREE_FROM_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}-free
             </option>
           ))}
         </Select>
