@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import type { RecipeStep, RecipeStepUpdate } from "../lib/recipeTypes";
+import { toDisplayHtml } from "../lib/sanitizeHtml";
+import { RichTextEditor } from "./RichTextEditor";
 import styles from "./TimelineEditor.module.css";
 
 // Tall enough that even a short (e.g. 5-minute) step has room to show its
@@ -538,25 +540,22 @@ export function TimelineEditor({
                 </div>
               </div>
               {editable ? (
-                <textarea
-                  className={styles.blockInstructionsInput}
+                <RichTextEditor
                   value={step.instructions}
                   placeholder="Instructions"
-                  onPointerDown={(event) => event.stopPropagation()}
-                  onChange={(event) =>
-                    onChangeStepsRef.current?.([{ id: step.id, instructions: event.target.value }])
+                  onChange={(html) =>
+                    onChangeStepsRef.current?.([{ id: step.id, instructions: html }])
                   }
                 />
               ) : (
                 step.instructions && (
-                  <p
+                  <div
                     className={[
                       styles.blockInstructions,
                       isActive ? styles.blockInstructionsExpanded : styles.blockInstructionsClamped,
                     ].join(" ")}
-                  >
-                    {step.instructions}
-                  </p>
+                    dangerouslySetInnerHTML={{ __html: toDisplayHtml(step.instructions) }}
+                  />
                 )
               )}
               {editable && (

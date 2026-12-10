@@ -176,10 +176,24 @@
   line-height: 1.35;
   color: var(--muted-foreground);
   margin: 0;
-  /* Preserve blank lines and paragraph breaks as typed, instead of HTML's
-     default whitespace collapsing, which was flattening multi-paragraph
-     instructions into one dense run of text. */
-  white-space: pre-wrap;
+}
+
+.blockInstructions p {
+  margin: 0 0 var(--space-1);
+}
+
+.blockInstructions p:last-child {
+  margin-bottom: 0;
+}
+
+.blockInstructions ul,
+.blockInstructions ol {
+  margin: 0 0 var(--space-1);
+  padding-left: 1.1em;
+}
+
+.blockInstructions li {
+  margin-bottom: 2px;
 }
 
 /* Used for steps that aren't the current focus (upcoming/past, while
@@ -221,32 +235,11 @@
   word-break: break-word;
 }
 
-.blockInstructionsInput {
-  flex: 1 1 auto;
-  min-width: 0;
-  min-height: 0;
-  width: 100%;
-  font-family: inherit;
-  font-size: 12px;
-  line-height: 1.35;
-  color: var(--muted-foreground);
-  background: transparent;
-  border: none;
-  border-radius: 4px;
-  padding: 1px 3px;
-  margin: -1px -3px;
-  resize: none;
-  overflow-y: auto;
-  cursor: text;
-}
-
-.blockTitleInput:hover,
-.blockInstructionsInput:hover {
+.blockTitleInput:hover {
   background: rgba(0, 0, 0, 0.03);
 }
 
-.blockTitleInput:focus,
-.blockInstructionsInput:focus {
+.blockTitleInput:focus {
   outline: none;
   background: var(--background);
   box-shadow: 0 0 0 1px var(--border);
