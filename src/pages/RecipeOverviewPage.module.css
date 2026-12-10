@@ -10,6 +10,14 @@
   overflow-x: hidden;
 }
 
+/* On a narrow phone, every bit of width matters for the timeline - trim the
+   page's own side margins down instead of leaving the generous desktop gap. */
+@media (max-width: 640px) {
+  .page {
+    padding: var(--space-4) var(--space-2);
+  }
+}
+
 .topBar {
   display: flex;
   align-items: center;

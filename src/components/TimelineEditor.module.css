@@ -14,6 +14,12 @@
   padding: var(--space-3);
 }
 
+@media (max-width: 640px) {
+  .scrollArea {
+    padding: var(--space-1) var(--space-2);
+  }
+}
+
 .trackRow {
   display: flex;
   align-items: flex-start;
@@ -26,6 +32,12 @@
   flex-shrink: 0;
   width: 20px;
   margin-right: var(--space-2);
+}
+
+@media (max-width: 640px) {
+  .ruler {
+    margin-right: var(--space-1);
+  }
 }
 
 .rulerMark {
