@@ -35,11 +35,14 @@ const FAQ_ITEMS: { question: string; answer: string }[] = [
 // Also placeholder content - plain tips rather than Q&A, since they read
 // better as a list than forced into a question/answer shape. Edit freely.
 const BEST_PRACTICE_TIPS: string[] = [
+  "The best way to start with a new recipe is to import one from a URL and edit from there.  Also, it's a lot easier to edit and create recipes with a large screen.  Mobiles will work but it's not ideal.",
+  "If you create a recipe on one device and want it to appear on another device, you can export the recipe and import it on your other device.",
   "Use separate lanes for things that genuinely happen at the same time - a sauce simmering while pasta boils, for example - rather than cramming unrelated steps into one lane.",
   "Steps can overlap once they're under way - that's the whole point of lanes - but never start two steps at the exact same moment. You can only actually begin one action at a time, so stagger start times by at least a minute even when the steps run concurrently after that.",
   "Set each step's duration to how long it actually takes, not a round number - the timeline (and the live cooking mode's alerts) are only as useful as the durations behind them.",
   "Keep step titles short (\"Sear the lamb\") and put the detail - temperatures, visual cues, timing notes - in the instructions field, where there's room for it.",
   "Split a step up if it has a natural pause in the middle (e.g. \"simmer for 10 minutes\" then \"stir in the cream\"), rather than one long step that hides a gap where nothing needs doing.",
+  "Some recipes won't need more than 1 lane, that's ok - getting the timings that work for you is the main point.",
 ];
 
 export function FaqPage() {
