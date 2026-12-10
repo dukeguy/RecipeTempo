@@ -18,6 +18,12 @@
   flex-wrap: wrap;
 }
 
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
 .heading {
   font-size: 28px;
   color: var(--primary);

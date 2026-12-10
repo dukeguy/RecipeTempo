@@ -12,8 +12,13 @@
   max-width: 420px;
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: var(--space-4);
   animation: riseIn 0.5s ease;
+}
+
+.logo {
+  filter: drop-shadow(0 4px 10px rgba(74, 52, 24, 0.12));
 }
 
 .title {

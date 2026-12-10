@@ -5,6 +5,7 @@ import { DIFFICULTY_OPTIONS, MEAL_TYPE_OPTIONS } from "../lib/recipeTypes";
 import { Input } from "../components/ui/Input";
 import { Select } from "../components/ui/Select";
 import { Button } from "../components/ui/Button";
+import { Logo } from "../components/Logo";
 import { ToggleGroup, ToggleGroupItem } from "../components/ui/ToggleGroup";
 import { RecipeCard } from "../components/RecipeCard";
 import { ImportRecipeDialog } from "../components/ImportRecipeDialog";
@@ -67,9 +68,12 @@ export function RecipesHomePage({ store }: { store: RecipeStore }) {
   return (
     <div className={styles.page}>
       <header className={styles.topBar}>
-        <div>
-          <h1 className={styles.heading}>RecipeTempo</h1>
-          <p className={styles.subheading}>Your recipes, at your own pace.</p>
+        <div className={styles.brand}>
+          <Logo size={40} />
+          <div>
+            <h1 className={styles.heading}>RecipeTempo</h1>
+            <p className={styles.subheading}>Your recipes, at your pace.</p>
+          </div>
         </div>
         <div className={styles.topBarActions}>
           <Button variant="outline" onClick={() => downloadJson("recipetempo-export.json", store.recipes)}>
