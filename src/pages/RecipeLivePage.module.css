@@ -77,6 +77,55 @@
   letter-spacing: 0.04em;
 }
 
+.playPauseWrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.pauseHint {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--foreground);
+  color: var(--card);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  padding: var(--space-2) var(--space-3);
+  box-shadow: var(--shadow-md);
+  pointer-events: none;
+  animation: pauseHintFade 4s ease forwards;
+  z-index: 10;
+}
+
+.pauseHint::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-top-color: var(--foreground);
+}
+
+@keyframes pauseHintFade {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(4px);
+  }
+  10% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
 .finishedBanner {
   background: var(--accent);
   color: var(--accent-foreground);

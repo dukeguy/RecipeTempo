@@ -33,6 +33,11 @@ export function RecipeLivePage({ store }: { store: RecipeStore }) {
   // Starts going automatically the moment you land on this page - no need
   // to press play after "Start cooking".
   const [isPlaying, setIsPlaying] = useState(true);
+  // A brief one-off nudge pointing at the play/pause button each time a
+  // recipe is started, since the timeline only becomes editable once
+  // paused - easy to miss the first time. Disappears on its own, or the
+  // moment the button's actually used.
+  const [showPauseHint, setShowPauseHint] = useState(true);
   const [playheadSeconds, setPlayheadSeconds] = useState(0);
   const [speed, setSpeed] = useState<number>(1);
   const warnedStepIds = useRef<Set<string>>(new Set());
@@ -53,6 +58,11 @@ export function RecipeLivePage({ store }: { store: RecipeStore }) {
     }, TICK_MS);
     return () => clearInterval(interval);
   }, [isPlaying, speed]);
+
+  useEffect(() => {
+    const timeout = setTimeout(() => setShowPauseHint(false), 4000);
+    return () => clearTimeout(timeout);
+  }, []);
 
   // Fires the "coming up" chime + spoken alert exactly once per step, the
   // moment the playhead crosses one minute before that step's start.
@@ -177,14 +187,24 @@ export function RecipeLivePage({ store }: { store: RecipeStore }) {
         <Button variant="outline" size="icon" onClick={() => seek(-1)} aria-label="Rewind 1 minute">
           <RotateCcw size={16} />
         </Button>
-        <Button
-          size="icon"
-          onClick={() => setIsPlaying((prev) => !prev)}
-          aria-label={isPlaying ? "Pause" : "Play"}
-          disabled={isFinished}
-        >
-          {isPlaying ? <Pause size={18} /> : <Play size={18} />}
-        </Button>
+        <span className={styles.playPauseWrap}>
+          {showPauseHint && (
+            <span className={styles.pauseHint} role="status">
+              Pause to make edits
+            </span>
+          )}
+          <Button
+            size="icon"
+            onClick={() => {
+              setIsPlaying((prev) => !prev);
+              setShowPauseHint(false);
+            }}
+            aria-label={isPlaying ? "Pause" : "Play"}
+            disabled={isFinished}
+          >
+            {isPlaying ? <Pause size={18} /> : <Play size={18} />}
+          </Button>
+        </span>
         <Button variant="outline" size="icon" onClick={() => seek(1)} aria-label="Fast-forward 1 minute">
           <RotateCw size={16} />
         </Button>
