@@ -21,9 +21,9 @@ const FAQ_ITEMS: { question: string; answer: string }[] = [
       "The toggle next to Ingredients converts quantities and units (g/kg/ml/l to oz/lb/fl oz/cup and back) for the common cooking measurements. Metric is the default for new recipes.",
   },
   {
-    question: "How do I move or resize a step on the timeline?",
+    question: "How do I edit the recipe steps?",
     answer:
-      "Drag the grip icon in a step's header to move it, or drag the small bar along its bottom edge to resize it. Both work with touch as well as a mouse.",
+      "You can drag the recipe steps up and down and across to other lanes by dragging from the top-left, and you can resize from the bottom edge of the step.",
   },
   {
     question: "Can I import more than one recipe at once?",
