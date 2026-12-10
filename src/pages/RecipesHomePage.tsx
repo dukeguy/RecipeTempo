@@ -49,9 +49,12 @@ export function RecipesHomePage({ store }: { store: RecipeStore }) {
         return false;
       }
       if (cuisineFilters.length > 0 && !cuisineFilters.includes(recipe.cuisine)) return false;
+      // Unlike the other filters, "free from" is AND, not OR: ticking both
+      // Gluten and Dairy means "free from gluten AND dairy," not "either" -
+      // a recipe has to clear every ticked allergen, not just one of them.
       if (
         freeFromFilters.length > 0 &&
-        !freeFromFilters.some((tag) => (recipe.freeFrom as string[]).includes(tag))
+        !freeFromFilters.every((tag) => (recipe.freeFrom as string[]).includes(tag))
       ) {
         return false;
       }
