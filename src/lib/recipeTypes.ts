@@ -48,6 +48,13 @@ export const FREE_FROM_OPTIONS: { value: FreeFromTag; label: string }[] = [
   { value: "sesame", label: "Sesame" },
 ];
 
+export type UnitSystem = "metric" | "us";
+
+export const UNIT_SYSTEM_OPTIONS: { value: UnitSystem; label: string }[] = [
+  { value: "metric", label: "Metric" },
+  { value: "us", label: "US" },
+];
+
 export interface RecipeStep {
   id: string;
   lane: number;
@@ -76,6 +83,7 @@ export interface Recipe {
   isVegetarian: boolean;
   isVegan: boolean;
   freeFrom: FreeFromTag[];
+  units: UnitSystem;
   ingredients: Ingredient[];
   steps: RecipeStep[];
   createdAt: string;
@@ -129,6 +137,7 @@ export function emptyRecipe(): Recipe {
     isVegetarian: false,
     isVegan: false,
     freeFrom: [],
+    units: "metric",
     ingredients: [],
     steps: [],
     createdAt: now,

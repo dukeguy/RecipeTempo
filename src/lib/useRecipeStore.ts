@@ -19,6 +19,7 @@ function withDefaults(recipe: Recipe): Recipe {
     isVegetarian: recipe.isVegetarian ?? false,
     isVegan: recipe.isVegan ?? false,
     freeFrom: recipe.freeFrom ?? [],
+    units: recipe.units ?? "metric",
   };
 }
 

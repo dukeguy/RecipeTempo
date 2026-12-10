@@ -10,13 +10,18 @@ import {
   DIFFICULTY_OPTIONS,
   MEAL_TYPE_OPTIONS,
   FREE_FROM_OPTIONS,
+  UNIT_SYSTEM_OPTIONS,
   type Difficulty,
   type MealType,
   type FreeFromTag,
+  type UnitSystem,
 } from "../lib/recipeTypes";
+import { parseQuantity, scaleIngredients } from "../lib/quantity";
+import { convertIngredientsUnits } from "../lib/unitConversion";
 import { Input } from "../components/ui/Input";
 import { Select } from "../components/ui/Select";
 import { Button } from "../components/ui/Button";
+import { ToggleGroup, ToggleGroupItem } from "../components/ui/ToggleGroup";
 import { IngredientEditor } from "../components/IngredientEditor";
 import { TimelineEditor } from "../components/TimelineEditor";
 import { downloadJson } from "../lib/downloadJson";
@@ -35,6 +40,16 @@ export function RecipeOverviewPage({ store }: { store: RecipeStore }) {
   const [isEditingSource, setIsEditingSource] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [laneWarning, setLaneWarning] = useState<string | null>(null);
+  // Local draft for the servings field, committed (and used to scale the
+  // ingredient quantities) only on blur/Enter - not on every keystroke,
+  // since scaling off a half-typed number on each key press would compound
+  // into nonsense (e.g. typing "12" scales once for "1", then again,
+  // relative to that already-scaled state, for "12").
+  const [servingsDraft, setServingsDraft] = useState(recipe?.servings ?? "");
+
+  useEffect(() => {
+    if (recipe) setServingsDraft(recipe.servings);
+  }, [recipe?.id]);
 
   useEffect(() => {
     if (!recipe && recipeId) {
@@ -60,8 +75,37 @@ export function RecipeOverviewPage({ store }: { store: RecipeStore }) {
     });
   };
 
-  const handleServingsChange = (value: string) => {
-    store.upsertRecipe({ ...recipe, servings: value, updatedAt: new Date().toISOString() });
+  const commitServingsChange = () => {
+    const trimmed = servingsDraft.trim();
+    if (trimmed === recipe.servings) return;
+
+    // If both the old and new serving counts are plain numbers, scale every
+    // ingredient quantity by the same ratio - e.g. 4 -> 8 servings doubles
+    // everything. Anything that can't be parsed as a number either side (a
+    // blank servings field, "4-6", etc.) just updates the text as-is.
+    const oldServings = parseQuantity(recipe.servings);
+    const newServings = parseQuantity(trimmed);
+    const ingredients =
+      oldServings && newServings
+        ? scaleIngredients(recipe.ingredients, newServings / oldServings)
+        : recipe.ingredients;
+
+    store.upsertRecipe({
+      ...recipe,
+      servings: trimmed,
+      ingredients,
+      updatedAt: new Date().toISOString(),
+    });
+  };
+
+  const handleUnitsChange = (nextUnits: UnitSystem) => {
+    if (nextUnits === recipe.units) return;
+    store.upsertRecipe({
+      ...recipe,
+      units: nextUnits,
+      ingredients: convertIngredientsUnits(recipe.ingredients, nextUnits),
+      updatedAt: new Date().toISOString(),
+    });
   };
 
   const handleDifficultyChange = (value: string) => {
@@ -216,8 +260,12 @@ export function RecipeOverviewPage({ store }: { store: RecipeStore }) {
             Servings
             <Input
               className={styles.servingsInput}
-              value={recipe.servings}
-              onChange={(e) => handleServingsChange(e.target.value)}
+              value={servingsDraft}
+              onChange={(e) => setServingsDraft(e.target.value)}
+              onBlur={commitServingsChange}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") e.currentTarget.blur();
+              }}
               placeholder="4"
             />
           </label>
@@ -296,7 +344,19 @@ export function RecipeOverviewPage({ store }: { store: RecipeStore }) {
       </div>
 
       <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>Ingredients</h2>
+        <div className={styles.sectionHeader}>
+          <h2 className={styles.sectionTitle}>Ingredients</h2>
+          <ToggleGroup
+            value={recipe.units}
+            onValueChange={(value) => handleUnitsChange(value as UnitSystem)}
+          >
+            {UNIT_SYSTEM_OPTIONS.map((option) => (
+              <ToggleGroupItem key={option.value} value={option.value}>
+                {option.label}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+        </div>
         <IngredientEditor
           ingredients={recipe.ingredients}
           editable
