@@ -1,17 +1,12 @@
 import { useMemo, useState } from "react";
 import { Search, Upload, Download } from "lucide-react";
 import type { RecipeStore } from "../lib/useRecipeStore";
-import {
-  DIFFICULTY_OPTIONS,
-  MEAL_TYPE_OPTIONS,
-  FREE_FROM_OPTIONS,
-  type FreeFromTag,
-} from "../lib/recipeTypes";
+import { DIFFICULTY_OPTIONS, MEAL_TYPE_OPTIONS, FREE_FROM_OPTIONS } from "../lib/recipeTypes";
 import { Input } from "../components/ui/Input";
-import { Select } from "../components/ui/Select";
 import { Button } from "../components/ui/Button";
 import { Logo } from "../components/Logo";
 import { ToggleGroup, ToggleGroupItem } from "../components/ui/ToggleGroup";
+import { MultiSelectFilter } from "../components/MultiSelectFilter";
 import { RecipeCard } from "../components/RecipeCard";
 import { ImportRecipeDialog } from "../components/ImportRecipeDialog";
 import { downloadJson } from "../lib/downloadJson";
@@ -20,10 +15,14 @@ import styles from "./RecipesHomePage.module.css";
 export function RecipesHomePage({ store }: { store: RecipeStore }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<"all" | "favourites">("all");
-  const [difficultyFilter, setDifficultyFilter] = useState("all");
-  const [mealTypeFilter, setMealTypeFilter] = useState("all");
-  const [cuisineFilter, setCuisineFilter] = useState("all");
-  const [freeFromFilter, setFreeFromFilter] = useState<FreeFromTag | "all">("all");
+  // Each of these holds zero or more selected values - a recipe matches a
+  // filter if it matches ANY of the selected values in that filter (OR
+  // within a filter), and all non-empty filters must match (AND across
+  // filters), same as the search box and checkboxes alongside them.
+  const [difficultyFilters, setDifficultyFilters] = useState<string[]>([]);
+  const [mealTypeFilters, setMealTypeFilters] = useState<string[]>([]);
+  const [cuisineFilters, setCuisineFilters] = useState<string[]>([]);
+  const [freeFromFilters, setFreeFromFilters] = useState<string[]>([]);
   const [vegetarianOnly, setVegetarianOnly] = useState(false);
   const [veganOnly, setVeganOnly] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
@@ -34,17 +33,28 @@ export function RecipesHomePage({ store }: { store: RecipeStore }) {
       const cuisine = recipe.cuisine?.trim();
       if (cuisine) seen.add(cuisine);
     }
-    return Array.from(seen).sort((a, b) => a.localeCompare(b));
+    return Array.from(seen)
+      .sort((a, b) => a.localeCompare(b))
+      .map((cuisine) => ({ value: cuisine, label: cuisine }));
   }, [store.recipes]);
 
   const filteredRecipes = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
     return store.recipes.filter((recipe) => {
       if (filter === "favourites" && !recipe.isFavourite) return false;
-      if (difficultyFilter !== "all" && recipe.difficulty !== difficultyFilter) return false;
-      if (mealTypeFilter !== "all" && recipe.mealType !== mealTypeFilter) return false;
-      if (cuisineFilter !== "all" && recipe.cuisine !== cuisineFilter) return false;
-      if (freeFromFilter !== "all" && !recipe.freeFrom.includes(freeFromFilter)) return false;
+      if (difficultyFilters.length > 0 && (!recipe.difficulty || !difficultyFilters.includes(recipe.difficulty))) {
+        return false;
+      }
+      if (mealTypeFilters.length > 0 && (!recipe.mealType || !mealTypeFilters.includes(recipe.mealType))) {
+        return false;
+      }
+      if (cuisineFilters.length > 0 && !cuisineFilters.includes(recipe.cuisine)) return false;
+      if (
+        freeFromFilters.length > 0 &&
+        !freeFromFilters.some((tag) => (recipe.freeFrom as string[]).includes(tag))
+      ) {
+        return false;
+      }
       if (vegetarianOnly && !recipe.isVegetarian) return false;
       if (veganOnly && !recipe.isVegan) return false;
       if (!normalizedQuery) return true;
@@ -66,10 +76,10 @@ export function RecipesHomePage({ store }: { store: RecipeStore }) {
     store.recipes,
     query,
     filter,
-    difficultyFilter,
-    mealTypeFilter,
-    cuisineFilter,
-    freeFromFilter,
+    difficultyFilters,
+    mealTypeFilters,
+    cuisineFilters,
+    freeFromFilters,
     vegetarianOnly,
     veganOnly,
   ]);
@@ -112,41 +122,30 @@ export function RecipesHomePage({ store }: { store: RecipeStore }) {
       </div>
 
       <div className={styles.advancedFilterRow}>
-        <Select value={difficultyFilter} onChange={(e) => setDifficultyFilter(e.target.value)}>
-          <option value="all">Any difficulty</option>
-          {DIFFICULTY_OPTIONS.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </Select>
-        <Select value={mealTypeFilter} onChange={(e) => setMealTypeFilter(e.target.value)}>
-          <option value="all">Any meal type</option>
-          {MEAL_TYPE_OPTIONS.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </Select>
-        <Select value={cuisineFilter} onChange={(e) => setCuisineFilter(e.target.value)}>
-          <option value="all">Any cuisine</option>
-          {cuisineOptions.map((cuisine) => (
-            <option key={cuisine} value={cuisine}>
-              {cuisine}
-            </option>
-          ))}
-        </Select>
-        <Select
-          value={freeFromFilter}
-          onChange={(e) => setFreeFromFilter(e.target.value as FreeFromTag | "all")}
-        >
-          <option value="all">Any free-from</option>
-          {FREE_FROM_OPTIONS.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}-free
-            </option>
-          ))}
-        </Select>
+        <MultiSelectFilter
+          label="Difficulty"
+          options={DIFFICULTY_OPTIONS}
+          selected={difficultyFilters}
+          onChange={setDifficultyFilters}
+        />
+        <MultiSelectFilter
+          label="Meal type"
+          options={MEAL_TYPE_OPTIONS}
+          selected={mealTypeFilters}
+          onChange={setMealTypeFilters}
+        />
+        <MultiSelectFilter
+          label="Cuisine"
+          options={cuisineOptions}
+          selected={cuisineFilters}
+          onChange={setCuisineFilters}
+        />
+        <MultiSelectFilter
+          label="Free from"
+          options={FREE_FROM_OPTIONS.map((option) => ({ value: option.value, label: `${option.label}-free` }))}
+          selected={freeFromFilters}
+          onChange={setFreeFromFilters}
+        />
         <label className={styles.checkboxField}>
           <input
             type="checkbox"
