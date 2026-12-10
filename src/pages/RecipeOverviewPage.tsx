@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
-import { ArrowLeft, Link2, Pencil, Check, Play, Download, Trash2, Minus, Plus } from "lucide-react";
+import { ArrowLeft, Link2, Pencil, Check, Play, Download, Share2, Trash2, Minus, Plus } from "lucide-react";
 import type { RecipeStore } from "../lib/useRecipeStore";
 import {
   emptyRecipe,
@@ -27,6 +27,7 @@ import { ToggleGroup, ToggleGroupItem } from "../components/ui/ToggleGroup";
 import { IngredientEditor } from "../components/IngredientEditor";
 import { TimelineEditor } from "../components/TimelineEditor";
 import { downloadJson } from "../lib/downloadJson";
+import { shareRecipe } from "../lib/shareRecipe";
 import { Dialog, DialogContent } from "../components/ui/Dialog";
 import styles from "./RecipeOverviewPage.module.css";
 
@@ -214,6 +215,10 @@ export function RecipeOverviewPage({ store }: { store: RecipeStore }) {
           Back
         </Link>
         <div className={styles.topBarActions}>
+          <Button variant="outline" onClick={() => shareRecipe(recipe)}>
+            <Share2 size={15} />
+            Share
+          </Button>
           <Button
             variant="outline"
             onClick={() => downloadJson(`${recipe.title || "recipe"}.json`, recipe)}
