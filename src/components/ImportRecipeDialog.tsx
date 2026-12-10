@@ -12,7 +12,11 @@ import styles from "./ImportRecipeDialog.module.css";
 interface ImportRecipeDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onImport: (recipe: Recipe) => void;
+  onImport: (recipes: Recipe[]) => void;
+}
+
+function looksLikeRecipe(value: unknown): value is Recipe {
+  return !!value && typeof value === "object" && "steps" in value;
 }
 
 export function ImportRecipeDialog({
@@ -37,7 +41,7 @@ export function ImportRecipeDialog({
         setUrlError(result.error);
         return;
       }
-      onImport(result.recipe);
+      onImport([result.recipe]);
       setUrl("");
       onOpenChange(false);
     } catch {
@@ -50,12 +54,16 @@ export function ImportRecipeDialog({
     try {
       const text = await file.text();
       const parsed = JSON.parse(text);
-      const recipe = Array.isArray(parsed) ? parsed[0] : parsed;
-      if (!recipe || typeof recipe !== "object" || !("steps" in recipe)) {
+      // A single recipe's export is one object; "Export all" produces an
+      // array of every recipe - accept either, and import every valid
+      // recipe found rather than just the first one.
+      const candidates = Array.isArray(parsed) ? parsed : [parsed];
+      const recipes = candidates.filter(looksLikeRecipe);
+      if (recipes.length === 0) {
         setFileError("That file doesn't look like a RecipeTempo export.");
         return;
       }
-      onImport(recipe as Recipe);
+      onImport(recipes);
       onOpenChange(false);
     } catch {
       setFileError("Couldn't read that file as JSON.");
@@ -64,7 +72,7 @@ export function ImportRecipeDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent title="Import a recipe">
+      <DialogContent title="Import Recipe(s)">
         <Tabs defaultValue="url">
           <TabsList>
             <TabsTrigger value="url">From a URL</TabsTrigger>
@@ -94,9 +102,13 @@ export function ImportRecipeDialog({
             </Button>
           </TabsContent>
           <TabsContent value="file">
+            <p className={styles.helpText}>
+              Import one recipe's .json file, or a full "Export all" file - every
+              recipe it contains will be added at once.
+            </p>
             <FileDropzone
               accept="application/json"
-              label="Drop a RecipeTempo .json export here, or click to browse"
+              label="Drop one or more RecipeTempo .json exports here, or click to browse"
               onFile={(file) => void handleFile(file)}
             />
             {fileError && <p className={styles.error}>{fileError}</p>}

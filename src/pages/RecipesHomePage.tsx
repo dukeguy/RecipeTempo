@@ -78,7 +78,7 @@ export function RecipesHomePage({ store }: { store: RecipeStore }) {
           </Button>
           <Button onClick={() => setImportOpen(true)}>
             <Upload size={15} />
-            Import recipe
+            Import Recipe(s)
           </Button>
         </div>
       </header>
@@ -156,7 +156,7 @@ export function RecipesHomePage({ store }: { store: RecipeStore }) {
       <ImportRecipeDialog
         open={importOpen}
         onOpenChange={setImportOpen}
-        onImport={(recipe) => store.upsertRecipe(recipe)}
+        onImport={(recipes) => recipes.forEach((recipe) => store.upsertRecipe(recipe))}
       />
     </div>
   );
