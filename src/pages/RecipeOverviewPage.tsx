@@ -414,7 +414,15 @@ export function RecipeOverviewPage({ store }: { store: RecipeStore }) {
               updatedAt: new Date().toISOString(),
             })
           }
-          onAddStep={(lane) =>
+          onAddStep={(lane) => {
+            // Start the new step right after the last existing step in
+            // THIS lane (where its "Add step" control sits), not after the
+            // longest-running lane in the whole recipe.
+            const laneSteps = recipe.steps.filter((s) => s.lane === lane);
+            const laneEndMinutes =
+              laneSteps.length === 0
+                ? 0
+                : Math.max(...laneSteps.map((s) => s.startMinutes + s.durationMinutes));
             store.upsertRecipe({
               ...recipe,
               steps: [
@@ -422,15 +430,15 @@ export function RecipeOverviewPage({ store }: { store: RecipeStore }) {
                 {
                   id: generateLocalId("step"),
                   lane,
-                  startMinutes: totalMinutes,
+                  startMinutes: laneEndMinutes,
                   durationMinutes: 5,
                   title: "New step",
                   instructions: "",
                 },
               ],
               updatedAt: new Date().toISOString(),
-            })
-          }
+            });
+          }}
           onDeleteStep={(stepId) =>
             store.upsertRecipe({
               ...recipe,
