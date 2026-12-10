@@ -163,6 +163,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return;
   }
 
+  // Many recipe sites (allrecipes.com and others) serve a different, often
+  // unhelpful response for a URL with a trailing slash than for the exact
+  // same page without one. Strip it (but leave a bare "/" path alone) so a
+  // trailing slash pasted in from the address bar doesn't break the import.
+  if (parsedUrl.pathname.length > 1 && parsedUrl.pathname.endsWith("/")) {
+    parsedUrl.pathname = parsedUrl.pathname.replace(/\/+$/, "");
+  }
+
   try {
     const response = await fetch(parsedUrl.toString(), {
       headers: {
