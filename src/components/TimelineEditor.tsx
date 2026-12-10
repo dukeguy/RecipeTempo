@@ -520,19 +520,23 @@ export function TimelineEditor({
                 ) : (
                   <span className={styles.blockTitle}>{step.title || "Untitled step"}</span>
                 )}
-                {editable && (
-                  <button
-                    type="button"
-                    className={styles.deleteButton}
-                    aria-label="Delete step"
-                    onPointerDown={(event) => event.stopPropagation()}
-                    onClick={() => onDeleteStep?.(step.id)}
-                  >
-                    <Trash2 size={12} />
-                  </button>
-                )}
+                <div className={styles.blockHeaderRight}>
+                  <span className={styles.blockDuration}>
+                    {Math.round(effective.durationMinutes)} min
+                  </span>
+                  {editable && (
+                    <button
+                      type="button"
+                      className={styles.deleteButton}
+                      aria-label="Delete step"
+                      onPointerDown={(event) => event.stopPropagation()}
+                      onClick={() => onDeleteStep?.(step.id)}
+                    >
+                      <Trash2 size={12} />
+                    </button>
+                  )}
+                </div>
               </div>
-              <span className={styles.blockDuration}>{Math.round(effective.durationMinutes)} min</span>
               {editable ? (
                 <textarea
                   className={styles.blockInstructionsInput}
