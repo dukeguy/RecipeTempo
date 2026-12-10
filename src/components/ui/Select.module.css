@@ -14,5 +14,5 @@
 .select:focus {
   outline: none;
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(192, 107, 62, 0.15);
+  box-shadow: 0 0 0 3px rgba(201, 138, 31, 0.15);
 }

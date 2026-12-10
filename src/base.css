@@ -1,32 +1,45 @@
 :root {
-  --background: #FBF4EA;
-  --surface: #F4E9D8;
-  --card: #FFFCF6;
-  --border: #E0CFB0;
-  --foreground: #2E2418;
-  --muted-foreground: #8A7A63;
+  /* Stone-paper surfaces with a deep forest-ink foreground, instead of the
+     cream-and-terracotta combination this started with - that pairing is
+     the single most common AI-generated default, so it never read as a
+     choice made for a kitchen-timing app specifically. */
+  --background: #EDEAE0;
+  --surface: #E3DED0;
+  --card: #FAF8F2;
+  --border: #C9C2AC;
+  --foreground: #1F2A24;
+  --muted-foreground: #6B6355;
 
-  --primary: #C06B3E;
-  --primary-foreground: #FFF8EF;
-  --primary-hover: #A8582F;
+  /* Brass, like the numerals on a timer dial. */
+  --primary: #C98A1F;
+  --primary-foreground: #FFFBF0;
+  --primary-hover: #A5700F;
 
-  --accent: #7C8C62;
-  --accent-foreground: #FFF8EF;
+  /* Herb green - fresh, not the muted sage this replaces. */
+  --accent: #3F6B47;
+  --accent-foreground: #FFFBF0;
 
-  --danger: #B5473B;
+  /* A flame-orange red, closer to a gas ring than a brick. */
+  --danger: #C23B2A;
   --danger-foreground: #FFF8EF;
 
-  --font-family-display: "Fraunces", Georgia, serif;
-  --font-family-base: "Inter Tight", system-ui, -apple-system, sans-serif;
+  --font-family-display: "Space Grotesk", "Arial Narrow", sans-serif;
+  --font-family-base: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --font-family-mono: "IBM Plex Mono", "SFMono-Regular", Menlo, monospace;
 
-  --radius-sm: 6px;
-  --radius-md: 12px;
-  --radius-lg: 20px;
-  --radius-full: 999px;
+  /* Square corners throughout, on purpose - an instrument panel, not a
+     softened app-store card. */
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-full: 0px;
 
-  --shadow-sm: 0 1px 2px rgba(74, 52, 24, 0.06);
-  --shadow-md: 0 4px 14px rgba(74, 52, 24, 0.1);
-  --shadow-lg: 0 12px 32px rgba(74, 52, 24, 0.14);
+  /* Hard, offset "ticket stub" shadows instead of a soft blurred drop
+     shadow - the same blurred rgba(0,0,0,.1) under every card is the other
+     half of the generic-SaaS look. */
+  --shadow-sm: 2px 2px 0 rgba(31, 42, 36, 0.18);
+  --shadow-md: 3px 3px 0 rgba(31, 42, 36, 0.22);
+  --shadow-lg: 4px 4px 0 rgba(31, 42, 36, 0.28);
 
   --space-1: 4px;
   --space-2: 8px;
