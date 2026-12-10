@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2, GripVertical } from "lucide-react";
 import type { RecipeStep, RecipeStepUpdate } from "../lib/recipeTypes";
 import { toDisplayHtml } from "../lib/sanitizeHtml";
 import { RichTextEditor } from "./RichTextEditor";
@@ -500,6 +500,20 @@ export function TimelineEditor({
               onPointerDown={(event) => beginDrag("move", step, event)}
             >
               <div className={styles.blockHeader}>
+                {editable && (
+                  // A dedicated, generously-sized grab point for moving the
+                  // step. The whole card still starts a move too (handy on
+                  // desktop), but on a touch screen almost the entire card
+                  // is text you're meant to tap into, leaving nowhere easy
+                  // to grab - this fixes that.
+                  <div
+                    className={styles.dragHandle}
+                    aria-label="Move step"
+                    onPointerDown={(event) => beginDrag("move", step, event)}
+                  >
+                    <GripVertical size={14} />
+                  </div>
+                )}
                 {editable ? (
                   <textarea
                     className={styles.blockTitleInput}

@@ -160,6 +160,25 @@
   flex-shrink: 0;
 }
 
+.dragHandle {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin: -4px 0;
+  border-radius: 6px;
+  color: var(--muted-foreground);
+  cursor: grab;
+  touch-action: none;
+}
+
+.dragHandle:hover {
+  background: rgba(0, 0, 0, 0.06);
+  color: var(--foreground);
+}
+
 .blockTitle {
   font-family: var(--font-family-display);
   font-weight: 600;
@@ -276,10 +295,29 @@
 }
 
 .resizeHandle {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 8px;
+  /* A real row in the block's own flex layout (not an absolutely
+     positioned sliver) so it has a consistent, generous touch target and
+     never overlaps the instructions text above it. A visible grip bar
+     also makes it discoverable, instead of a blind, invisible edge. */
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 18px;
+  margin: 0 calc(var(--space-2) * -1) calc(var(--space-2) * -1);
   cursor: ns-resize;
+  touch-action: none;
+}
+
+.resizeHandle::after {
+  content: "";
+  width: 32px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border);
+}
+
+.resizeHandle:hover::after,
+.resizeHandle:active::after {
+  background: var(--primary);
 }
