@@ -1,7 +1,13 @@
 import { useMemo, useState } from "react";
-import { Search, Upload, Download } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { Search, Upload, Download, Plus } from "lucide-react";
 import type { RecipeStore } from "../lib/useRecipeStore";
-import { DIFFICULTY_OPTIONS, MEAL_TYPE_OPTIONS, FREE_FROM_OPTIONS } from "../lib/recipeTypes";
+import {
+  DIFFICULTY_OPTIONS,
+  MEAL_TYPE_OPTIONS,
+  FREE_FROM_OPTIONS,
+  generateLocalId,
+} from "../lib/recipeTypes";
 import { Input } from "../components/ui/Input";
 import { Button } from "../components/ui/Button";
 import { Logo } from "../components/Logo";
@@ -13,6 +19,7 @@ import { downloadJson } from "../lib/downloadJson";
 import styles from "./RecipesHomePage.module.css";
 
 export function RecipesHomePage({ store }: { store: RecipeStore }) {
+  const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<"all" | "favourites">("all");
   // Each of these holds zero or more selected values - a recipe matches a
@@ -105,6 +112,10 @@ export function RecipesHomePage({ store }: { store: RecipeStore }) {
           <Button onClick={() => setImportOpen(true)}>
             <Upload size={15} />
             Import Recipe(s)
+          </Button>
+          <Button variant="outline" onClick={() => navigate(`/recipes/${generateLocalId("recipe")}`)}>
+            <Plus size={15} />
+            New recipe
           </Button>
         </div>
       </header>
