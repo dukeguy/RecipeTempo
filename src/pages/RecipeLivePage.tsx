@@ -191,21 +191,20 @@ export function RecipeLivePage({ store }: { store: RecipeStore }) {
         <Button variant="outline" size="icon" onClick={goToNextStep} aria-label="Next step">
           <StepForward size={16} />
         </Button>
+        <span className={styles.speedGroup}>
+          <span className={styles.speedLabel}>Speed</span>
+          <ToggleGroup value={String(speed)} onValueChange={(value) => setSpeed(Number(value))}>
+            {SPEED_OPTIONS.map((option) => (
+              <ToggleGroupItem key={option} value={String(option)}>
+                {option}x
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+        </span>
         <span className={styles.clock}>
           {formatClock(playheadSeconds)} <span className={styles.clockSeparator}>/</span>{" "}
           {formatClock(totalMinutes * 60)}
         </span>
-      </div>
-
-      <div className={styles.speedBar}>
-        <span className={styles.speedLabel}>Speed</span>
-        <ToggleGroup value={String(speed)} onValueChange={(value) => setSpeed(Number(value))}>
-          {SPEED_OPTIONS.map((option) => (
-            <ToggleGroupItem key={option} value={String(option)}>
-              {option}x
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
       </div>
 
       {isFinished && <p className={styles.finishedBanner}>All done — enjoy!</p>}
