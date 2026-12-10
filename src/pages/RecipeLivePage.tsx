@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useParams, Link } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Play, Pause, RotateCcw, RotateCw, SkipBack, StepBack, StepForward } from "lucide-react";
 import type { RecipeStore } from "../lib/useRecipeStore";
 import { effectiveLaneCount } from "../lib/recipeTypes";
 import { Button } from "../components/ui/Button";
 import { ToggleGroup, ToggleGroupItem } from "../components/ui/ToggleGroup";
+import { Dialog, DialogContent } from "../components/ui/Dialog";
 import { TimelineEditor } from "../components/TimelineEditor";
 import { playChime, announce } from "../lib/audioCues";
 import styles from "./RecipeLivePage.module.css";
@@ -38,6 +39,8 @@ export function RecipeLivePage({ store }: { store: RecipeStore }) {
   // paused - easy to miss the first time. Disappears on its own, or the
   // moment the button's actually used.
   const [showPauseHint, setShowPauseHint] = useState(true);
+  const [showBackWarning, setShowBackWarning] = useState(false);
+  const wasPlayingBeforeBackRef = useRef(false);
   const [playheadSeconds, setPlayheadSeconds] = useState(0);
   const [speed, setSpeed] = useState<number>(1);
   const warnedStepIds = useRef<Set<string>>(new Set());
@@ -160,10 +163,26 @@ export function RecipeLivePage({ store }: { store: RecipeStore }) {
   return (
     <div className={styles.page}>
       <div className={styles.topBar}>
-        <Link to={`/recipes/${recipe.id}`} className={styles.backLink}>
+        <button
+          type="button"
+          className={styles.backLink}
+          onClick={() => {
+            // Once the recipe's finished there's no running timer left to
+            // lose, so leaving needs no confirmation - otherwise, going back
+            // remounts this page next time and starts the clock over from
+            // scratch.
+            if (isFinished) {
+              navigate(`/recipes/${recipe.id}`);
+              return;
+            }
+            wasPlayingBeforeBackRef.current = isPlaying;
+            setIsPlaying(false);
+            setShowBackWarning(true);
+          }}
+        >
           <ArrowLeft size={16} />
           Back to recipe
-        </Link>
+        </button>
         <h1 className={styles.title}>{recipe.title || "Untitled recipe"}</h1>
       </div>
 
@@ -246,6 +265,31 @@ export function RecipeLivePage({ store }: { store: RecipeStore }) {
           })
         }
       />
+
+      <Dialog
+        open={showBackWarning}
+        onOpenChange={(open) => {
+          setShowBackWarning(open);
+          // Covers every way the dialog can be dismissed without confirming
+          // (Cancel, the X button, Escape, clicking the overlay) - all of
+          // them should resume playback if it was running before.
+          if (!open && wasPlayingBeforeBackRef.current) setIsPlaying(true);
+        }}
+      >
+        <DialogContent title="Leave this cooking session?">
+          <p className={styles.dialogBody}>
+            Going back resets the timer to 0:00 - this run's progress won't be saved.
+          </p>
+          <div className={styles.dialogActions}>
+            <Button variant="outline" onClick={() => setShowBackWarning(false)}>
+              Keep cooking
+            </Button>
+            <Button variant="danger" onClick={() => navigate(`/recipes/${recipe.id}`)}>
+              Go back
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
