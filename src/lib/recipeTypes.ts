@@ -122,6 +122,27 @@ export function effectiveLaneCount(
   return Math.min(recipe.laneCount, highestUsedLane + 1);
 }
 
+// True when a recipe is still exactly as it was when it was created - no
+// title, no ingredients/steps, none of the metadata filled in. Used to
+// discard a "New recipe" that someone opened and then navigated away from
+// without touching anything, instead of leaving an empty card behind.
+export function isRecipeBlank(recipe: Recipe): boolean {
+  return (
+    recipe.title.trim() === "" &&
+    recipe.sourceUrl === null &&
+    recipe.servings.trim() === "" &&
+    recipe.laneCount === 2 &&
+    recipe.difficulty === null &&
+    recipe.mealType === null &&
+    recipe.cuisine.trim() === "" &&
+    !recipe.isVegetarian &&
+    !recipe.isVegan &&
+    recipe.freeFrom.length === 0 &&
+    recipe.ingredients.length === 0 &&
+    recipe.steps.length === 0
+  );
+}
+
 export function emptyRecipe(): Recipe {
   const now = new Date().toISOString();
   return {

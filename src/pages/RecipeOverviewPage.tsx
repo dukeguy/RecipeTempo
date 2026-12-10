@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
 import { ArrowLeft, Link2, Pencil, Check, Play, Download, Trash2, Minus, Plus } from "lucide-react";
 import type { RecipeStore } from "../lib/useRecipeStore";
@@ -7,6 +7,7 @@ import {
   generateLocalId,
   recipeTotalMinutes,
   formatMinutes,
+  isRecipeBlank,
   DIFFICULTY_OPTIONS,
   MEAL_TYPE_OPTIONS,
   FREE_FROM_OPTIONS,
@@ -15,6 +16,7 @@ import {
   type MealType,
   type FreeFromTag,
   type UnitSystem,
+  type Recipe,
 } from "../lib/recipeTypes";
 import { parseQuantity, scaleIngredients } from "../lib/quantity";
 import { convertIngredientsUnits } from "../lib/unitConversion";
@@ -57,6 +59,26 @@ export function RecipeOverviewPage({ store }: { store: RecipeStore }) {
       store.upsertRecipe(fresh);
     }
   }, [recipe, recipeId, store]);
+
+  // Always points at the latest recipe/deleteRecipe without re-running the
+  // unmount effect below on every edit - the ref is updated on every
+  // render, but only read once, when the component actually goes away.
+  const latestRef = useRef<{ recipe: Recipe | undefined; deleteRecipe: (id: string) => void }>({
+    recipe,
+    deleteRecipe: store.deleteRecipe,
+  });
+  latestRef.current = { recipe, deleteRecipe: store.deleteRecipe };
+
+  useEffect(() => {
+    return () => {
+      // If someone opened a brand-new recipe and left without changing
+      // anything, don't leave a blank card behind on the main page.
+      const { recipe: current, deleteRecipe } = latestRef.current;
+      if (current && isRecipeBlank(current)) {
+        deleteRecipe(current.id);
+      }
+    };
+  }, []);
 
   if (!recipe) {
     return <div className={styles.page}>Loading...</div>;
