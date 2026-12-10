@@ -137,6 +137,15 @@
   user-select: none;
 }
 
+/* Read-only (live cooking mode while playing): nothing on the step is
+   draggable, so it shouldn't swallow touch gestures either - restoring
+   normal vertical scrolling lets a finger that lands on a step still
+   scroll the page on a touch screen, instead of the step silently eating
+   the gesture because .block defaults to touch-action: none for dragging. */
+.blockViewOnly {
+  touch-action: pan-y;
+}
+
 .blockActive {
   border-color: var(--primary);
   box-shadow: 0 0 0 3px rgba(201, 138, 31, 0.2);

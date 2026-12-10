@@ -485,6 +485,7 @@ export function TimelineEditor({
               key={step.id}
               className={[
                 styles.block,
+                !editable ? styles.blockViewOnly : "",
                 isActive ? styles.blockActive : "",
                 isDragging ? styles.blockDragging : "",
                 pushedStart !== undefined ? styles.blockPushed : "",
