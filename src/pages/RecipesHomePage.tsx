@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Search, Upload, Download, Plus } from "lucide-react";
+import { useNavigate, Link } from "react-router-dom";
+import { Search, Upload, Download, Plus, HelpCircle } from "lucide-react";
 import type { RecipeStore } from "../lib/useRecipeStore";
 import {
   DIFFICULTY_OPTIONS,
@@ -116,6 +116,12 @@ export function RecipesHomePage({ store }: { store: RecipeStore }) {
           <Button variant="outline" onClick={() => navigate(`/recipes/${generateLocalId("recipe")}`)}>
             <Plus size={15} />
             New recipe
+          </Button>
+          <Button variant="outline" asChild>
+            <Link to="/faq">
+              <HelpCircle size={15} />
+              FAQ
+            </Link>
           </Button>
         </div>
       </header>

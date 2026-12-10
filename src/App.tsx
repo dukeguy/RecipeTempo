@@ -4,6 +4,7 @@ import { SplashPage } from "./pages/SplashPage";
 import { RecipesHomePage } from "./pages/RecipesHomePage";
 import { RecipeOverviewPage } from "./pages/RecipeOverviewPage";
 import { RecipeLivePage } from "./pages/RecipeLivePage";
+import { FaqPage } from "./pages/FaqPage";
 
 export default function App() {
   const store = useRecipeStore();
@@ -18,6 +19,7 @@ export default function App() {
       <Route path="/recipes" element={<RecipesHomePage store={store} />} />
       <Route path="/recipes/:recipeId" element={<RecipeOverviewPage store={store} />} />
       <Route path="/recipes/:recipeId/live" element={<RecipeLivePage store={store} />} />
+      <Route path="/faq" element={<FaqPage />} />
     </Routes>
   );
 }
