@@ -14,7 +14,14 @@ export const DIFFICULTY_OPTIONS: { value: Difficulty; label: string }[] = [
   { value: "impossible", label: "Impossible" },
 ];
 
-export type MealType = "breakfast" | "lunch" | "dinner" | "snack" | "starter" | "dessert";
+export type MealType =
+  | "breakfast"
+  | "lunch"
+  | "dinner"
+  | "snack"
+  | "starter"
+  | "side"
+  | "dessert";
 
 export const MEAL_TYPE_OPTIONS: { value: MealType; label: string }[] = [
   { value: "breakfast", label: "Breakfast" },
@@ -22,6 +29,7 @@ export const MEAL_TYPE_OPTIONS: { value: MealType; label: string }[] = [
   { value: "dinner", label: "Dinner" },
   { value: "snack", label: "Snack" },
   { value: "starter", label: "Starter" },
+  { value: "side", label: "Side" },
   { value: "dessert", label: "Dessert" },
 ];
 
