@@ -4,7 +4,6 @@ export const sampleRecipes: Recipe[] = [
   {
     "id": "recipe_mxg3nu9q_zpu1x6",
     "title": "Spaghetti Bolognese",
-    "description": "",
     "sourceUrl": "https://www.bbcgoodfood.com/recipes/best-spaghetti-bolognese-recipe",
     "servings": "6",
     "laneCount": 4,
@@ -18,37 +17,37 @@ export const sampleRecipes: Recipe[] = [
       },
       {
         "id": "ingredient_mxg3nu9p_i5jjj8",
-        "name": "Smoked streaky bacon",
+        "name": "Smoked Streaky Bacon",
         "quantity": "4",
         "unit": "rashers"
       },
       {
         "id": "ingredient_mxg3nu9p_6wdx9f",
-        "name": "Medium Brown Onion",
+        "name": "Brown Onion",
         "quantity": "2",
-        "unit": "whole onion"
+        "unit": ""
       },
       {
         "id": "ingredient_mxg3nu9p_75irxd",
-        "name": "Carrots",
+        "name": "Carrot",
         "quantity": "2",
         "unit": ""
       },
       {
         "id": "ingredient_mxg3nu9p_0d70hk",
-        "name": "Celery Sticks",
+        "name": "Celery Stick",
         "quantity": "2",
         "unit": ""
       },
       {
         "id": "ingredient_mxg3nu9p_y3mxnb",
-        "name": "Garlic Cloves",
+        "name": "Garlic",
         "quantity": "4",
-        "unit": ""
+        "unit": "Cloves"
       },
       {
         "id": "ingredient_mxg3nu9p_oysn1l",
-        "name": "Rosemary Sprigs",
+        "name": "Rosemary Sprig",
         "quantity": "3",
         "unit": ""
       },
@@ -60,7 +59,7 @@ export const sampleRecipes: Recipe[] = [
       },
       {
         "id": "ingredient_mxg3nu9p_0fe4e8",
-        "name": "Plum tomatoes",
+        "name": "Plum Tomato",
         "quantity": "2",
         "unit": "Cans"
       },
@@ -78,7 +77,7 @@ export const sampleRecipes: Recipe[] = [
       },
       {
         "id": "ingredient_mxg3nu9p_ilyskp",
-        "name": "Fresh Bay Leaves",
+        "name": "Bay Leaves",
         "quantity": "2",
         "unit": ""
       },
@@ -96,9 +95,9 @@ export const sampleRecipes: Recipe[] = [
       },
       {
         "id": "ingredient_mxg3nu9p_4dnbiu",
-        "name": "Red Chilli (optional)",
+        "name": "Red Chilli",
         "quantity": "1",
-        "unit": ""
+        "unit": "(optional)"
       },
       {
         "id": "ingredient_mxg3nu9p_q6ko3u",
@@ -170,7 +169,7 @@ export const sampleRecipes: Recipe[] = [
         "startMinutes": 70,
         "durationMinutes": 10,
         "title": "Add more flavours!",
-        "instructions": "Add the Plum Tomatoes and the chopped Basil leaves.  Also tip in the bowl of dried herbs, puree and stock.\n\nAdd the Red Chili (if using), the Red Wine and the Cherry Tomatoes.\n\nStir and break up the Cherry Tomatoes."
+        "instructions": "Add the Plum Tomatoes and the chopped Basil leaves. Add the bowl of dried herbs, puree and stock.<br><br>Add the Red Chili (if using), the Red Wine and the Cherry Tomatoes.<br><br>Stir and break up the Cherry Tomatoes."
       },
       {
         "id": "step_mxg3nu9p_mxz9wh",
@@ -209,8 +208,8 @@ export const sampleRecipes: Recipe[] = [
         "lane": 0,
         "startMinutes": 0,
         "durationMinutes": 30,
-        "title": "Mise En Place",
-        "instructions": "<i>It's just French for 'put in place'</i> (fancy!).  Get all the ingredients out on your work surface and prep the following:<br><br>Finely chop:<ul><li>Bacon</li><li>Onions</li><li>Carrots</li><li>Celery</li><li>Garlic</li><li>(Red chili too if using). </li></ul>Slice the Cherry tomatoes in half.<br><br>Strip the leaves from the Rosemary sprigs and finely chop as well.  Do the same with most of the Basil leaves (leave a few whole to tear and garnish at the end)<br><br>Measure out and put in a bowl:<br>Dried Oregano, Bay Leaves, Tomato Puree and a Beef Stock cube.<br><br>Get a large saucepan for the Bolognese and a large pan for boiling the Spaghetti.  <br><br>Obtain a baking sheet for the bread.<br><br>Adorn yourself with your favourite wooden spoon."
+        "title": "Get going",
+        "instructions": "Finely chop:<ul><li>Smoked Streaky Bacon</li><li>Brown Onion</li><li>Carrots</li><li>Celery</li><li>Garlic</li><li>(Red chili too if using). </li></ul>Slice the Cherry tomatoes in half.<br><br>Strip the leaves from the Rosemary sprigs and finely chop as well.  Do the same with most of the Basil leaves (leave a few whole to tear and garnish at the end)<br><br>Measure out and put in a bowl:<br>Dried Oregano, Bay Leaves, Tomato Puree and a Beef Stock cube.<br><br>Get a large saucepan for the Bolognese and a large pan for boiling the Spaghetti.  <br><br>Obtain a baking sheet for the bread.<br><br>Adorn yourself with your favourite wooden spoon."
       },
       {
         "id": "step_45dd6388-d33d-4b3c-ace0-d256d5afba07",
@@ -250,7 +249,7 @@ export const sampleRecipes: Recipe[] = [
         "startMinutes": 95,
         "durationMinutes": 34,
         "title": "??",
-        "instructions": "And episode of Friends while doom scrolling TikTok?"
+        "instructions": "An episode of Friends while doom scrolling TikTok?"
       },
       {
         "id": "step_83ec219c-aa37-409b-a686-0c1a0932af65",
@@ -270,8 +269,8 @@ export const sampleRecipes: Recipe[] = [
       }
     ],
     "createdAt": "2026-12-09T12:23:57.182Z",
-    "updatedAt": "2026-12-10T15:46:42.525Z",
-    "difficulty": "easy",
+    "updatedAt": "2026-12-11T11:29:35.612Z",
+    "difficulty": "medium",
     "mealType": "dinner",
     "cuisine": "Italian",
     "isVegetarian": false,
@@ -285,12 +284,12 @@ export const sampleRecipes: Recipe[] = [
       "shellfish",
       "sesame"
     ],
-    "units": "metric"
+    "units": "metric",
+    "description": "Listed as the best Spag Bol on BBC Good Food, I like the optional spice but it's probably not standard."
   },
   {
     "id": "recipe_mxhdr4t7_686rdh",
     "title": "Creamy Salmon, Leek & Potato Traybake",
-    "description": "",
     "sourceUrl": "https://www.bbcgoodfood.com/recipes/creamy-salmon-leek-potato-traybake",
     "servings": "2",
     "laneCount": 2,
@@ -442,7 +441,7 @@ export const sampleRecipes: Recipe[] = [
       }
     ],
     "createdAt": "2026-12-10T09:54:13.147Z",
-    "updatedAt": "2026-12-10T12:47:56.252Z",
+    "updatedAt": "2026-12-11T11:32:35.065Z",
     "difficulty": "easy",
     "mealType": "dinner",
     "cuisine": "",
@@ -451,14 +450,18 @@ export const sampleRecipes: Recipe[] = [
     "freeFrom": [
       "egg",
       "gluten",
-      "nuts"
+      "nuts",
+      "shellfish",
+      "peanuts",
+      "soy",
+      "sesame"
     ],
-    "units": "metric"
+    "units": "metric",
+    "description": "Pretty simple dish though there is some gap times where you'll be waiting around for the potatoes to cook.  You can start the creamy sauce whenever you want but I've listed it here to be ready when the potatoes are done in the oven."
   },
   {
     "id": "recipe_mxhg85lo_dntpy7",
     "title": "Tomato & Mascarpone Risotto",
-    "description": "",
     "sourceUrl": "https://www.bbcgoodfood.com/recipes/tomato-mascarpone-risotto",
     "servings": "2",
     "laneCount": 2,
@@ -586,7 +589,7 @@ export const sampleRecipes: Recipe[] = [
       }
     ],
     "createdAt": "2026-12-10T11:03:26.556Z",
-    "updatedAt": "2026-12-10T11:36:31.393Z",
+    "updatedAt": "2026-12-11T11:35:18.961Z",
     "difficulty": "easy",
     "mealType": "dinner",
     "cuisine": "Italian",
@@ -596,12 +599,12 @@ export const sampleRecipes: Recipe[] = [
       "egg",
       "nuts"
     ],
-    "units": "metric"
+    "units": "metric",
+    "description": "Simple dish, you can add whatever you find in the fridge to this as well (Chorizo, other veg like Spinach) to mix it up a little."
   },
   {
     "id": "recipe_mxhhiia7_sodtus",
     "title": "Sweet and Sour Chicken Stir-Fry",
-    "description": "",
     "sourceUrl": "https://www.allrecipes.com/recipe/17747/sweet-and-sour-chicken-iii",
     "servings": "4",
     "laneCount": 2,
@@ -745,8 +748,8 @@ export const sampleRecipes: Recipe[] = [
       }
     ],
     "createdAt": "2026-12-10T11:39:29.167Z",
-    "updatedAt": "2026-12-10T12:10:17.324Z",
-    "difficulty": "easy",
+    "updatedAt": "2026-12-11T11:37:24.525Z",
+    "difficulty": "medium",
     "mealType": "dinner",
     "cuisine": "Chinese",
     "isVegetarian": false,
@@ -760,17 +763,17 @@ export const sampleRecipes: Recipe[] = [
       "shellfish",
       "sesame"
     ],
-    "units": "metric"
+    "units": "metric",
+    "description": "Add, swap and delete the vegetables with whatever you think would work if you want."
   },
   {
     "id": "recipe_ca7ac51f-97a2-453d-8f9d-7f1b957aea53",
     "title": "Boiled Rice",
-    "description": "",
-    "sourceUrl": "https://www.amazon.co.uk/Dishoom-Bombay-Love-Shamil-Thakrar-ebook",
+    "sourceUrl": "https://www.amazon.co.uk/Dishoom-cookbook-much-loved-Indian-restaurant/dp/1408890674",
     "servings": "4",
     "laneCount": 2,
     "isFavourite": false,
-    "difficulty": "medium",
+    "difficulty": "easy",
     "mealType": "side",
     "cuisine": "Indian",
     "isVegetarian": true,
@@ -878,12 +881,12 @@ export const sampleRecipes: Recipe[] = [
       }
     ],
     "createdAt": "2026-12-10T12:13:46.728Z",
-    "updatedAt": "2026-12-10T12:50:26.751Z"
+    "updatedAt": "2026-12-10T17:27:52.275Z",
+    "description": "This recipe is cribbed from the Dishoom Cookbook - highly recommended if you love Indian comfort food. Linked in the source."
   },
   {
     "id": "recipe_9889ff0c-fef1-45ff-89f4-3891b0adc59e",
     "title": "Lime and Coriander Chicken",
-    "description": "",
     "sourceUrl": "https://www.nigella.com/recipes/lime-and-coriander-chicken",
     "servings": "2",
     "laneCount": 2,
@@ -994,12 +997,12 @@ export const sampleRecipes: Recipe[] = [
       }
     ],
     "createdAt": "2026-12-10T12:50:45.456Z",
-    "updatedAt": "2026-12-10T15:41:05.821Z"
+    "updatedAt": "2026-12-11T11:42:06.352Z",
+    "description": "This recipe comes in at 51mins but 90% of that is prep you can do in advance, cooking time is only 10 minutes."
   },
   {
     "id": "recipe_mxhmmujl_nro9gf",
     "title": "Vegan Shepherd’s Pie",
-    "description": "",
     "sourceUrl": "https://www.allrecipes.com/recipe/180735/traditional-style-vegan-shepherds-pie",
     "servings": "6",
     "laneCount": 2,
@@ -1238,6 +1241,7 @@ export const sampleRecipes: Recipe[] = [
       "peanuts",
       "soy"
     ],
-    "units": "metric"
+    "units": "metric",
+    "description": ""
   }
 ];
