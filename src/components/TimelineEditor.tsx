@@ -47,7 +47,7 @@ interface TimelineEditorProps {
   laneCount: number;
   editable: boolean;
   playheadMinutes?: number;
-  activeStepId?: string | null;
+  activeStepIds?: string[];
   onChangeSteps?: (updates: RecipeStepUpdate[]) => void;
   onAddStep?: (lane: number) => void;
   onDeleteStep?: (stepId: string) => void;
@@ -196,7 +196,7 @@ export function TimelineEditor({
   laneCount,
   editable,
   playheadMinutes,
-  activeStepId,
+  activeStepIds,
   onChangeSteps,
   onAddStep,
   onDeleteStep,
@@ -466,7 +466,7 @@ export function TimelineEditor({
               );
             })}
         {steps.map((step) => {
-          const isActive = step.id === activeStepId;
+          const isActive = activeStepIds?.includes(step.id) ?? false;
           const isDragging = dragPreview?.stepId === step.id;
           const pushedStart = !isDragging ? pushedStartById.get(step.id) : undefined;
           const effective = isDragging
@@ -565,10 +565,9 @@ export function TimelineEditor({
               ) : (
                 step.instructions && (
                   <div
-                    className={[
-                      styles.blockInstructions,
-                      isActive ? styles.blockInstructionsExpanded : styles.blockInstructionsClamped,
-                    ].join(" ")}
+                    className={[styles.blockInstructions, styles.blockInstructionsExpanded].join(
+                      " "
+                    )}
                     dangerouslySetInnerHTML={{ __html: toDisplayHtml(step.instructions) }}
                   />
                 )

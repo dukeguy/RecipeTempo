@@ -119,7 +119,11 @@ export function RecipeLivePage({ store }: { store: RecipeStore }) {
 
   const playheadMinutes = playheadSeconds / 60;
   const laneCount = effectiveLaneCount(recipe);
-  const activeStep = recipe.steps.find(
+  // Lanes can overlap on purpose (e.g. something simmering while something
+  // else bakes), so more than one step can genuinely be "current" at once -
+  // find all of them, not just the first match, or the others would get
+  // clamped to a 3-line preview instead of showing their full instructions.
+  const activeSteps = recipe.steps.filter(
     (step) =>
       playheadMinutes >= step.startMinutes &&
       playheadMinutes < step.startMinutes + step.durationMinutes
@@ -253,7 +257,7 @@ export function RecipeLivePage({ store }: { store: RecipeStore }) {
         laneCount={laneCount}
         editable={!isPlaying}
         playheadMinutes={playheadMinutes}
-        activeStepId={activeStep?.id ?? null}
+        activeStepIds={activeSteps.map((step) => step.id)}
         onChangeSteps={(updates) =>
           store.upsertRecipe({
             ...recipe,

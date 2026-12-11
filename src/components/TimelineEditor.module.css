@@ -225,17 +225,11 @@
   margin-bottom: 2px;
 }
 
-/* Used for steps that aren't the current focus (upcoming/past, while
-   something else is active) - a short preview is enough context there. */
-.blockInstructionsClamped {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-/* The step you're actually cooking right now needs its full instructions
-   visible (scrolling if they're long), not clipped to 3 lines. */
+/* Every read-only step (not just the one you're currently on) shows its
+   full instructions - scrolling within its own box if they're long -
+   rather than a clipped preview, since more than one step can be "current"
+   at once (overlapping lanes) and upcoming/past steps are worth reading in
+   full too. */
 .blockInstructionsExpanded {
   flex: 1 1 auto;
   min-height: 0;
