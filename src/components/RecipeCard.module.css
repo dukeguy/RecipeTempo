@@ -1,5 +1,4 @@
 .card {
-  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -40,43 +39,6 @@
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-}
-
-/* Full description preview: shown on hover (PC) or long-press (mobile, via
-   isDescriptionOpen/.descriptionPopoverOpen) when the card's own text is clamped. */
-.descriptionPopover {
-  position: absolute;
-  left: var(--space-4);
-  right: var(--space-4);
-  top: 100%;
-  margin-top: 6px;
-  z-index: 20;
-  background: var(--foreground);
-  color: var(--card);
-  font-size: 13px;
-  line-height: 1.45;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-md);
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(-4px);
-  transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s;
-  pointer-events: none;
-}
-
-.card:hover .descriptionPopover,
-.card:focus-visible .descriptionPopover,
-.descriptionPopoverOpen {
-  opacity: 1;
-  visibility: visible;
-  transform: translateY(0);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .descriptionPopover {
-    transition: none;
-  }
 }
 
 .favouriteButton {
