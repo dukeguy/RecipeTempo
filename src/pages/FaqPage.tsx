@@ -28,7 +28,7 @@ const FAQ_ITEMS: { question: string; answer: string }[] = [
   {
     question: "How do I edit the recipe steps?",
     answer:
-      "You can drag the recipe steps up and down and across to other lanes by dragging from the top-left, and you can resize from the bottom edge of the step.",
+      "You can drag the recipe steps up and down and across to other lanes by dragging from the top-left, and you can resize from the bottom edge of the step.  You can also pause a recipe and edit inline, which is a good idea to make adjustments to fit your cooking tempo.",
   },
   {
     question: "Can I import more than one recipe at once?",
