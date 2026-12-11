@@ -1,12 +1,23 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Play, Pause, RotateCcw, RotateCw, SkipBack, StepBack, StepForward } from "lucide-react";
+import {
+  ArrowLeft,
+  Play,
+  Pause,
+  RotateCcw,
+  RotateCw,
+  SkipBack,
+  StepBack,
+  StepForward,
+  Carrot,
+} from "lucide-react";
 import type { RecipeStore } from "../lib/useRecipeStore";
 import { effectiveLaneCount } from "../lib/recipeTypes";
 import { Button } from "../components/ui/Button";
 import { ToggleGroup, ToggleGroupItem } from "../components/ui/ToggleGroup";
 import { Dialog, DialogContent } from "../components/ui/Dialog";
 import { TimelineEditor } from "../components/TimelineEditor";
+import { IngredientEditor } from "../components/IngredientEditor";
 import { playChime, announce } from "../lib/audioCues";
 import styles from "./RecipeLivePage.module.css";
 
@@ -40,6 +51,10 @@ export function RecipeLivePage({ store }: { store: RecipeStore }) {
   // moment the button's actually used.
   const [showPauseHint, setShowPauseHint] = useState(true);
   const [showBackWarning, setShowBackWarning] = useState(false);
+  // Lets you glance at the full ingredient list (with quantities) without
+  // pausing or leaving live mode - e.g. you've already got the dried
+  // oregano out but can't recall if it was 1 tsp or 1 tbsp.
+  const [showIngredients, setShowIngredients] = useState(false);
   const wasPlayingBeforeBackRef = useRef(false);
   const [playheadSeconds, setPlayheadSeconds] = useState(0);
   const [speed, setSpeed] = useState<number>(1);
@@ -187,7 +202,13 @@ export function RecipeLivePage({ store }: { store: RecipeStore }) {
           <ArrowLeft size={16} />
           Back to recipe
         </button>
-        <h1 className={styles.title}>{recipe.title || "Untitled recipe"}</h1>
+        <div className={styles.titleRow}>
+          <h1 className={styles.title}>{recipe.title || "Untitled recipe"}</h1>
+          <Button variant="outline" size="sm" onClick={() => setShowIngredients(true)}>
+            <Carrot size={15} />
+            Ingredients
+          </Button>
+        </div>
       </div>
 
       <div className={styles.transportBar}>
@@ -292,6 +313,12 @@ export function RecipeLivePage({ store }: { store: RecipeStore }) {
               Go back
             </Button>
           </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={showIngredients} onOpenChange={setShowIngredients}>
+        <DialogContent title={recipe.servings ? `Ingredients (${recipe.servings} servings)` : "Ingredients"}>
+          <IngredientEditor ingredients={recipe.ingredients} editable={false} onChange={() => {}} />
         </DialogContent>
       </Dialog>
     </div>
