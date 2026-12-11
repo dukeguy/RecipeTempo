@@ -418,18 +418,36 @@ export function TimelineEditor({
 
   // Lanes below MIN_LANE_WIDTH_PX make the track wider than the visible
   // area, so it scrolls horizontally - but nothing else about the layout
-  // hints that there's more off to the side. These track whether there's
-  // currently unseen content to either side, so an edge indicator can show
-  // only when (and on whichever side) it's actually true.
-  const [canScrollLeft, setCanScrollLeft] = useState(false);
-  const [canScrollRight, setCanScrollRight] = useState(false);
+  // hints that there's more off to the side. These track how many lanes
+  // that actually have a step in them are currently scrolled out of view,
+  // on each side - an empty lane off-screen isn't worth flagging, and the
+  // count lets the indicator show "how much" is hidden, not just "some".
+  const [hiddenLanes, setHiddenLanes] = useState({ left: 0, right: 0 });
 
   const updateScrollEdges = useCallback(() => {
-    const el = scrollAreaRef.current;
-    if (!el) return;
-    setCanScrollLeft(el.scrollLeft > 2);
-    setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 2);
-  }, []);
+    const scrollEl = scrollAreaRef.current;
+    const lanesEl = lanesRef.current;
+    if (!scrollEl || !lanesEl || laneCount === 0) return;
+
+    const viewportRect = scrollEl.getBoundingClientRect();
+    const lanesRect = lanesEl.getBoundingClientRect();
+    const laneWidthPx = lanesRect.width / laneCount;
+    const lanesWithSteps = new Set(steps.map((step) => step.lane));
+
+    let left = 0;
+    let right = 0;
+    for (let lane = 0; lane < laneCount; lane++) {
+      if (!lanesWithSteps.has(lane)) continue;
+      const laneLeft = lanesRect.left + lane * laneWidthPx;
+      const laneRight = laneLeft + laneWidthPx;
+      // A lane only counts as hidden if NONE of it is on screen - one
+      // that's merely half-cut-off at the edge is already visible enough
+      // to notice, so it isn't counted as "hidden".
+      if (laneRight <= viewportRect.left + 1) left++;
+      else if (laneLeft >= viewportRect.right - 1) right++;
+    }
+    setHiddenLanes((prev) => (prev.left === left && prev.right === right ? prev : { left, right }));
+  }, [laneCount, steps]);
 
   useEffect(() => {
     const el = scrollAreaRef.current;
@@ -624,14 +642,24 @@ export function TimelineEditor({
         </div>
       </div>
       </div>
-      {canScrollLeft && (
-        <div className={styles.edgeFade + " " + styles.edgeFadeLeft} aria-hidden="true">
-          <ChevronLeft size={16} />
+      {hiddenLanes.left > 0 && (
+        <div
+          className={[styles.edgeFade, styles.edgeFadeLeft].join(" ")}
+          aria-label={`${hiddenLanes.left} more lane${hiddenLanes.left === 1 ? "" : "s"} to the left`}
+        >
+          {Array.from({ length: hiddenLanes.left }, (_, i) => (
+            <ChevronLeft key={i} size={18} className={styles.edgeChevron} />
+          ))}
         </div>
       )}
-      {canScrollRight && (
-        <div className={styles.edgeFade + " " + styles.edgeFadeRight} aria-hidden="true">
-          <ChevronRight size={16} />
+      {hiddenLanes.right > 0 && (
+        <div
+          className={[styles.edgeFade, styles.edgeFadeRight].join(" ")}
+          aria-label={`${hiddenLanes.right} more lane${hiddenLanes.right === 1 ? "" : "s"} to the right`}
+        >
+          {Array.from({ length: hiddenLanes.right }, (_, i) => (
+            <ChevronRight key={i} size={18} className={styles.edgeChevron} />
+          ))}
         </div>
       )}
     </div>

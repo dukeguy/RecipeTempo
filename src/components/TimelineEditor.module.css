@@ -26,53 +26,56 @@
   }
 }
 
-/* Hints that there are more lanes off to the side when the track is wider
-   than the visible area - shown only on whichever edge still has unseen
-   content (see canScrollLeft/canScrollRight in TimelineEditor.tsx). */
+/* Hints that there are more lanes WITH STEPS IN THEM off to the side,
+   currently scrolled out of view (see hiddenLanes in TimelineEditor.tsx).
+   A solid, high-contrast tab rather than a subtle fade, since this is
+   easy to miss otherwise - and one chevron per hidden lane (>, >>, >>>),
+   so it signals how much is off-screen, not just that something is. */
 .edgeFade {
   position: absolute;
-  top: 1px;
-  bottom: 1px;
-  width: 34px;
+  top: 50%;
+  transform: translateY(-50%);
   display: flex;
   align-items: center;
   pointer-events: none;
-  color: var(--primary);
+  color: var(--primary-foreground);
+  background: var(--primary);
+  border: 1px solid var(--foreground);
+  box-shadow: var(--shadow-md);
+  padding: 10px 5px;
   z-index: 50;
+  animation: edgeFadePulse 1.3s ease-in-out infinite;
 }
 
 .edgeFadeLeft {
-  left: 1px;
-  justify-content: flex-start;
-  padding-left: 2px;
-  background: linear-gradient(to right, var(--surface) 40%, transparent);
+  left: 0;
+  border-left: none;
 }
 
 .edgeFadeRight {
-  right: 1px;
-  justify-content: flex-end;
-  padding-right: 2px;
-  background: linear-gradient(to left, var(--surface) 40%, transparent);
+  right: 0;
+  border-right: none;
 }
 
-.edgeFade svg {
-  animation: edgeFadePulse 1.6s ease-in-out infinite;
+.edgeChevron:not(:first-child) {
+  margin-left: -9px;
 }
 
 @keyframes edgeFadePulse {
   0%,
   100% {
-    opacity: 0.45;
+    opacity: 0.8;
+    transform: translateY(-50%) scale(1);
   }
   50% {
     opacity: 1;
+    transform: translateY(-50%) scale(1.12);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .edgeFade svg {
+  .edgeFade {
     animation: none;
-    opacity: 0.8;
   }
 }
 
