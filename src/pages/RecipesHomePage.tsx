@@ -16,12 +16,15 @@ import { MultiSelectFilter } from "../components/MultiSelectFilter";
 import { RecipeCard } from "../components/RecipeCard";
 import { ImportRecipeDialog } from "../components/ImportRecipeDialog";
 import { InstallAppBanner } from "../components/InstallAppBanner";
+import { Dialog, DialogContent } from "../components/ui/Dialog";
 import { downloadJson } from "../lib/downloadJson";
 import styles from "./RecipesHomePage.module.css";
 
 // Separate from the recipes themselves, so clearing/importing recipes never
 // resets this - it's purely "has this device looked at the FAQ yet".
 const FAQ_NUDGE_SEEN_KEY = "recipetempo.faqNudgeSeen.v1";
+// Same pattern, for the first-visit welcome popup.
+const WELCOME_MODAL_SEEN_KEY = "recipetempo.welcomeModalSeen.v1";
 
 export function RecipesHomePage({ store }: { store: RecipeStore }) {
   const navigate = useNavigate();
@@ -54,6 +57,25 @@ export function RecipesHomePage({ store }: { store: RecipeStore }) {
       // Ignore - worst case the nudge reappears next visit.
     }
     setShowFaqNudge(false);
+  };
+
+  // A much harder-to-miss, one-time nudge for first-time visitors - the
+  // pulsing FAQ button alone is easy to skim past, so this puts the same
+  // suggestion front and center before they start.
+  const [showWelcomeModal, setShowWelcomeModal] = useState(() => {
+    try {
+      return window.localStorage.getItem(WELCOME_MODAL_SEEN_KEY) !== "1";
+    } catch {
+      return false;
+    }
+  });
+  const dismissWelcomeModal = () => {
+    try {
+      window.localStorage.setItem(WELCOME_MODAL_SEEN_KEY, "1");
+    } catch {
+      // Ignore - worst case it reappears next visit.
+    }
+    setShowWelcomeModal(false);
   };
 
   const cuisineOptions = useMemo(() => {
@@ -230,6 +252,40 @@ export function RecipesHomePage({ store }: { store: RecipeStore }) {
         onOpenChange={setImportOpen}
         onImport={(recipes) => recipes.forEach((recipe) => store.upsertRecipe(recipe))}
       />
+
+      <Dialog
+        open={showWelcomeModal}
+        onOpenChange={(open) => {
+          if (!open) dismissWelcomeModal();
+        }}
+      >
+        <DialogContent title="Welcome to RecipeTempo">
+          <p className={styles.dialogBody}>
+            We <strong>really, really</strong> suggest visiting the FAQ before getting started, then taking a look
+            at some of the example recipes - between the two, they'll give you a much better idea of what this is
+            all about than diving straight in will.
+          </p>
+          <div className={styles.dialogActions}>
+            <Button
+              variant="outline"
+              onClick={() => {
+                dismissWelcomeModal();
+              }}
+            >
+              Maybe later
+            </Button>
+            <Button
+              variant="solid"
+              onClick={() => {
+                dismissWelcomeModal();
+                navigate("/faq");
+              }}
+            >
+              Take me to the FAQ
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
