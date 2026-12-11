@@ -4,36 +4,47 @@ import styles from "./FaqPage.module.css";
 
 // Placeholder content - edit freely. Each entry is just a question/answer
 // pair; add, remove or reorder as needed.
-const FAQ_ITEMS: { question: string; answer: string }[] = [
+// Each answer is one or more paragraphs - a single-item array renders as
+// one <p>, same as before; a longer answer can be split into several.
+const FAQ_ITEMS: { question: string; answer: string[] }[] = [
   {
     question: "What is this all about?",
-    answer:
-      "Most recipes you find are inconsistent, and honestly, a bit rubbish. Ours aim to be the opposite: full, comprehensive instructions covering every step, every piece of equipment, and exactly when to use, start or stop it. Once you've got your ingredients together, you can start cooking right away. But the real point of RecipeTempo is that you can edit any recipe to suit you - stretch or shrink any step's duration to match your own pace, and edit, expand, shrink or move any step wherever it needs to go. Every change saves instantly, so you can come back another day and find your own personalised version waiting for you. Take the time to get a new recipe's steps right for you the first time you cook it, and every time after that becomes a breeze. Have a look through the included example recipes to see what we mean, and once you've built something you're proud of, use the Share button to send it to a friend. Good luck!",
+    answer: [
+      "Most recipes you find are inconsistent, and honestly, a bit rubbish. Ours aim to be the opposite: full, comprehensive instructions covering every step, every piece of equipment, and exactly when to use, start or stop it. Once you've got your ingredients together, you can start cooking right away.",
+      "But the real point of RecipeTempo is that you can edit any recipe to suit you - stretch or shrink any step's duration to match your own pace, and edit, expand, shrink or move any step wherever it needs to go. Every change saves instantly, so you can come back another day and find your own personalised version waiting for you.",
+      "Take the time to get a new recipe's steps right for you the first time you cook it, and every time after that becomes a breeze.",
+      "Have a look through the included example recipes to see what we mean, and once you've built something you're proud of, use the Share button to send it to a friend. Good luck!",
+    ],
   },
   {
     question: "Where is my recipe data stored?",
-    answer:
+    answer: [
       "Everything you add lives in your browser's own local storage on this device - there's no account and nothing is sent to a server, except when you import a recipe from a web page URL.",
+    ],
   },
   {
     question: "Why did importing a recipe from a URL fail?",
-    answer:
+    answer: [
       "Some sites block automated requests for fetching their pages. RecipeTempo retries once automatically, but if the site keeps blocking it (you should try the import button 3/4 times before giving up), you can add the recipe by hand instead with \"New recipe\".",
+    ],
   },
   {
     question: "What's the difference between Metric and US units?",
-    answer:
+    answer: [
       "The toggle next to Ingredients converts quantities and units (g/kg/ml/l to oz/lb/fl oz/cup and back) for the common cooking measurements. Metric is the default for new recipes.",
+    ],
   },
   {
     question: "How do I edit the recipe steps?",
-    answer:
+    answer: [
       "You can drag the recipe steps up and down and across to other lanes by dragging from the top-left, and you can resize from the bottom edge of the step.  You can also pause a recipe and edit inline, which is a good idea to make adjustments to fit your cooking tempo.",
+    ],
   },
   {
     question: "Can I import more than one recipe at once?",
-    answer:
+    answer: [
       "Yes - \"Import Recipe(s)\" accepts either a single recipe's .json file or a full \"Export all\" file, and will add every recipe it contains.",
+    ],
   },
 ];
 
@@ -63,7 +74,11 @@ export function FaqPage() {
         {FAQ_ITEMS.map((item) => (
           <details key={item.question} className={styles.item}>
             <summary className={styles.question}>{item.question}</summary>
-            <p className={styles.answer}>{item.answer}</p>
+            {item.answer.map((paragraph, index) => (
+              <p key={index} className={styles.answer}>
+                {paragraph}
+              </p>
+            ))}
           </details>
         ))}
       </div>
