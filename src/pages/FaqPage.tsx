@@ -41,7 +41,7 @@ const FAQ_ITEMS: { question: string; answer: string }[] = [
 // better as a list than forced into a question/answer shape. Edit freely.
 const BEST_PRACTICE_TIPS: string[] = [
   "Include EVERTHING in the recipe - the only part you should exclude is the gathering of the ingredients.  Users should be able to gather the ingredients and start following the recipe with no further preperation.",
-  "The best way to start with a new recipe is to import one from a URL and edit from there.  Also, it's a lot easier to edit and create recipes with a large screen.  Mobiles will work but it's not ideal.",
+  "The best way to start with a new recipe is to import one from a URL and edit from there.  Copy the URL from your favourite website and click import and paste. Also, it's a lot easier to edit and create recipes with a large screen.  Mobiles will work but it's not ideal.",
   "If you create a recipe on one device and want it to appear on another device, you can export the recipe and import it on your other device.",
   "Use separate lanes for things that genuinely happen at the same time - a sauce simmering while pasta boils, for example - rather than cramming unrelated steps into one lane.",
   "Steps can overlap once they're under way - that's the whole point of lanes - but never start two steps at the exact same moment. You can only actually begin one action at a time, so stagger start times by at least a minute even when the steps run concurrently after that.",
