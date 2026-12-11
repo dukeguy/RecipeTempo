@@ -18,6 +18,10 @@ import { ImportRecipeDialog } from "../components/ImportRecipeDialog";
 import { downloadJson } from "../lib/downloadJson";
 import styles from "./RecipesHomePage.module.css";
 
+// Separate from the recipes themselves, so clearing/importing recipes never
+// resets this - it's purely "has this device looked at the FAQ yet".
+const FAQ_NUDGE_SEEN_KEY = "recipetempo.faqNudgeSeen.v1";
+
 export function RecipesHomePage({ store }: { store: RecipeStore }) {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
@@ -33,6 +37,23 @@ export function RecipesHomePage({ store }: { store: RecipeStore }) {
   const [vegetarianOnly, setVegetarianOnly] = useState(false);
   const [veganOnly, setVeganOnly] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
+  // Nudges a first-time visitor toward the FAQ - stays on every reload
+  // until they actually open it once, then never shows again on this device.
+  const [showFaqNudge, setShowFaqNudge] = useState(() => {
+    try {
+      return window.localStorage.getItem(FAQ_NUDGE_SEEN_KEY) !== "1";
+    } catch {
+      return false;
+    }
+  });
+  const dismissFaqNudge = () => {
+    try {
+      window.localStorage.setItem(FAQ_NUDGE_SEEN_KEY, "1");
+    } catch {
+      // Ignore - worst case the nudge reappears next visit.
+    }
+    setShowFaqNudge(false);
+  };
 
   const cuisineOptions = useMemo(() => {
     const seen = new Set<string>();
@@ -117,10 +138,15 @@ export function RecipesHomePage({ store }: { store: RecipeStore }) {
             <Plus size={15} />
             New recipe
           </Button>
-          <Button variant="outline" asChild>
-            <Link to="/faq">
+          <Button
+            variant="outline"
+            asChild
+            className={showFaqNudge ? styles.faqNudge : undefined}
+          >
+            <Link to="/faq" onClick={dismissFaqNudge}>
               <HelpCircle size={15} />
               FAQ
+              {showFaqNudge && <span className={styles.faqNudgeDot} aria-hidden="true" />}
             </Link>
           </Button>
         </div>

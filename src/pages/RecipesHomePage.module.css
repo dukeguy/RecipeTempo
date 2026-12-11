@@ -102,3 +102,47 @@
   text-align: center;
   padding: var(--space-7) 0;
 }
+
+.faqNudge {
+  position: relative;
+  border-color: var(--primary);
+  animation: faqNudgePulse 1.8s ease-in-out infinite;
+}
+
+.faqNudgeDot {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 9px;
+  height: 9px;
+  background: var(--danger);
+  border: 2px solid var(--background);
+  animation: faqNudgeDotPulse 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faqNudge,
+  .faqNudgeDot {
+    animation: none;
+  }
+}
+
+@keyframes faqNudgePulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(201, 138, 31, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgba(201, 138, 31, 0);
+  }
+}
+
+@keyframes faqNudgeDotPulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.3);
+  }
+}
