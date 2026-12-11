@@ -1,3 +1,9 @@
+.wrap {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
 .scrollArea {
   overflow-y: auto;
   /* Lanes refuse to shrink past MIN_LANE_WIDTH_PX (see TimelineEditor.tsx),
@@ -17,6 +23,56 @@
 @media (max-width: 640px) {
   .scrollArea {
     padding: var(--space-1) var(--space-2);
+  }
+}
+
+/* Hints that there are more lanes off to the side when the track is wider
+   than the visible area - shown only on whichever edge still has unseen
+   content (see canScrollLeft/canScrollRight in TimelineEditor.tsx). */
+.edgeFade {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  width: 34px;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+  color: var(--primary);
+  z-index: 50;
+}
+
+.edgeFadeLeft {
+  left: 1px;
+  justify-content: flex-start;
+  padding-left: 2px;
+  background: linear-gradient(to right, var(--surface) 40%, transparent);
+}
+
+.edgeFadeRight {
+  right: 1px;
+  justify-content: flex-end;
+  padding-right: 2px;
+  background: linear-gradient(to left, var(--surface) 40%, transparent);
+}
+
+.edgeFade svg {
+  animation: edgeFadePulse 1.6s ease-in-out infinite;
+}
+
+@keyframes edgeFadePulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edgeFade svg {
+    animation: none;
+    opacity: 0.8;
   }
 }
 

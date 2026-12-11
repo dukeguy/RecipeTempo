@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
-import { Plus, Trash2, GripVertical } from "lucide-react";
+import { Plus, Trash2, GripVertical, ChevronLeft, ChevronRight } from "lucide-react";
 import type { RecipeStep, RecipeStepUpdate } from "../lib/recipeTypes";
 import { toDisplayHtml } from "../lib/sanitizeHtml";
 import { RichTextEditor } from "./RichTextEditor";
@@ -203,6 +203,7 @@ export function TimelineEditor({
   className = "",
 }: TimelineEditorProps) {
   const lanesRef = useRef<HTMLDivElement>(null);
+  const scrollAreaRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<DragState | null>(null);
   const pendingPreviewRef = useRef<DragPreview | null>(null);
   const rafRef = useRef<number | null>(null);
@@ -415,8 +416,47 @@ export function TimelineEditor({
 
   const lanes = Array.from({ length: laneCount }, (_, i) => i);
 
+  // Lanes below MIN_LANE_WIDTH_PX make the track wider than the visible
+  // area, so it scrolls horizontally - but nothing else about the layout
+  // hints that there's more off to the side. These track whether there's
+  // currently unseen content to either side, so an edge indicator can show
+  // only when (and on whichever side) it's actually true.
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+
+  const updateScrollEdges = useCallback(() => {
+    const el = scrollAreaRef.current;
+    if (!el) return;
+    setCanScrollLeft(el.scrollLeft > 2);
+    setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 2);
+  }, []);
+
+  useEffect(() => {
+    const el = scrollAreaRef.current;
+    if (!el) return;
+    updateScrollEdges();
+    el.addEventListener("scroll", updateScrollEdges, { passive: true });
+    const resizeObserver = new ResizeObserver(updateScrollEdges);
+    resizeObserver.observe(el);
+    window.addEventListener("resize", updateScrollEdges);
+    return () => {
+      el.removeEventListener("scroll", updateScrollEdges);
+      resizeObserver.disconnect();
+      window.removeEventListener("resize", updateScrollEdges);
+    };
+  }, [updateScrollEdges]);
+
+  // The track's own width depends on laneCount (each lane has a minimum
+  // width before the row starts scrolling), so re-check whenever the
+  // number of lanes - or the steps that might change the track's height/
+  // content - changes, not just on user scroll/window resize.
+  useEffect(() => {
+    updateScrollEdges();
+  }, [laneCount, steps, updateScrollEdges]);
+
   return (
-    <div className={[styles.scrollArea, className].join(" ")}>
+    <div className={[styles.wrap, className].join(" ")}>
+      <div className={styles.scrollArea} ref={scrollAreaRef}>
       <div className={styles.trackRow}>
         <div className={styles.ruler} style={{ height: trackHeight }}>
           {rulerMarks.map((mark) => (
@@ -583,6 +623,17 @@ export function TimelineEditor({
         })}
         </div>
       </div>
+      </div>
+      {canScrollLeft && (
+        <div className={styles.edgeFade + " " + styles.edgeFadeLeft} aria-hidden="true">
+          <ChevronLeft size={16} />
+        </div>
+      )}
+      {canScrollRight && (
+        <div className={styles.edgeFade + " " + styles.edgeFadeRight} aria-hidden="true">
+          <ChevronRight size={16} />
+        </div>
+      )}
     </div>
   );
 }
