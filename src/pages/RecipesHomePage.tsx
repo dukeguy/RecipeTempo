@@ -15,6 +15,7 @@ import { ToggleGroup, ToggleGroupItem } from "../components/ui/ToggleGroup";
 import { MultiSelectFilter } from "../components/MultiSelectFilter";
 import { RecipeCard } from "../components/RecipeCard";
 import { ImportRecipeDialog } from "../components/ImportRecipeDialog";
+import { InstallAppBanner } from "../components/InstallAppBanner";
 import { downloadJson } from "../lib/downloadJson";
 import styles from "./RecipesHomePage.module.css";
 
@@ -151,6 +152,8 @@ export function RecipesHomePage({ store }: { store: RecipeStore }) {
           </Button>
         </div>
       </header>
+
+      <InstallAppBanner />
 
       <div className={styles.filterRow}>
         <div className={styles.searchBox}>
