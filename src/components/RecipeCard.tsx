@@ -1,8 +1,12 @@
+import { useRef, useState } from "react";
+import type { MouseEvent, TouchEvent } from "react";
 import { Link } from "react-router-dom";
 import { Star, Clock, Carrot, Users, ChefHat, UtensilsCrossed, Globe, Leaf } from "lucide-react";
 import type { Recipe } from "../lib/recipeTypes";
 import { recipeTotalMinutes, formatMinutes, DIFFICULTY_OPTIONS, MEAL_TYPE_OPTIONS } from "../lib/recipeTypes";
 import styles from "./RecipeCard.module.css";
+
+const LONG_PRESS_MS = 450;
 
 const DIFFICULTY_LABELS = Object.fromEntries(
   DIFFICULTY_OPTIONS.map((option) => [option.value, option.label])
@@ -19,9 +23,59 @@ interface RecipeCardProps {
 
 export function RecipeCard({ recipe, onToggleFavourite }: RecipeCardProps) {
   const totalMinutes = recipeTotalMinutes(recipe);
+  const [isDescriptionOpen, setIsDescriptionOpen] = useState(false);
+  const longPressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const longPressFiredRef = useRef(false);
+
+  const clearLongPressTimer = () => {
+    if (longPressTimerRef.current) {
+      clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
+  };
+
+  const handleCardTouchStart = (event: TouchEvent<HTMLAnchorElement>) => {
+    if (!recipe.description) return;
+    if ((event.target as HTMLElement).closest("button")) return;
+    longPressFiredRef.current = false;
+    clearLongPressTimer();
+    longPressTimerRef.current = setTimeout(() => {
+      longPressFiredRef.current = true;
+      setIsDescriptionOpen(true);
+    }, LONG_PRESS_MS);
+  };
+
+  const handleCardTouchEnd = (event: TouchEvent<HTMLAnchorElement>) => {
+    clearLongPressTimer();
+    if (longPressFiredRef.current) {
+      // Long press already showed the description - swallow the tap so it doesn't also navigate.
+      event.preventDefault();
+      setIsDescriptionOpen(false);
+    }
+  };
+
+  const handleCardTouchCancel = () => {
+    clearLongPressTimer();
+    setIsDescriptionOpen(false);
+  };
+
+  const handleCardClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (longPressFiredRef.current) {
+      event.preventDefault();
+      longPressFiredRef.current = false;
+    }
+  };
 
   return (
-    <Link to={`/recipes/${recipe.id}`} className={styles.card}>
+    <Link
+      to={`/recipes/${recipe.id}`}
+      className={styles.card}
+      onTouchStart={handleCardTouchStart}
+      onTouchEnd={handleCardTouchEnd}
+      onTouchMove={handleCardTouchCancel}
+      onTouchCancel={handleCardTouchCancel}
+      onClick={handleCardClick}
+    >
       <div className={styles.header}>
         <h3 className={styles.title}>{recipe.title || "Untitled recipe"}</h3>
         <button
@@ -37,6 +91,14 @@ export function RecipeCard({ recipe, onToggleFavourite }: RecipeCardProps) {
         </button>
       </div>
       {recipe.description && <p className={styles.description}>{recipe.description}</p>}
+      {recipe.description && (
+        <span
+          className={[styles.descriptionPopover, isDescriptionOpen ? styles.descriptionPopoverOpen : ""].join(" ")}
+          role="tooltip"
+        >
+          {recipe.description}
+        </span>
+      )}
       <div className={styles.meta}>
         <span className={styles.metaItem}>
           <Clock size={13} />
