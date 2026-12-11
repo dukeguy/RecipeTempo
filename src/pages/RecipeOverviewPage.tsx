@@ -41,6 +41,21 @@ export function RecipeOverviewPage({ store }: { store: RecipeStore }) {
     [store.recipes, recipeId]
   );
 
+  // Opening a recipe lands you in a read-only view by default so you can't
+  // bump a field by accident while just looking something up mid-cook -
+  // "Edit" switches the whole page into the editable fields/controls below.
+  // A brand-new blank recipe is the one exception: there's nothing to view
+  // yet, so it opens straight into edit mode instead.
+  const [isEditMode, setIsEditMode] = useState(false);
+  const editModeInitializedForId = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!recipe) return;
+    if (editModeInitializedForId.current === recipe.id) return;
+    editModeInitializedForId.current = recipe.id;
+    if (isRecipeBlank(recipe)) setIsEditMode(true);
+  }, [recipe]);
+
   const [isEditingSource, setIsEditingSource] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [laneWarning, setLaneWarning] = useState<string | null>(null);
@@ -220,6 +235,13 @@ export function RecipeOverviewPage({ store }: { store: RecipeStore }) {
           Back
         </Link>
         <div className={styles.topBarActions}>
+          <Button
+            variant={isEditMode ? "solid" : "outline"}
+            onClick={() => setIsEditMode((prev) => !prev)}
+          >
+            {isEditMode ? <Check size={15} /> : <Pencil size={15} />}
+            {isEditMode ? "Done editing" : "Edit"}
+          </Button>
           <Button variant="outline" onClick={() => shareRecipe(recipe)}>
             <Share2 size={15} />
             Share
@@ -243,162 +265,217 @@ export function RecipeOverviewPage({ store }: { store: RecipeStore }) {
       </div>
 
       <div className={styles.titleBlock}>
-        <Input
-          className={styles.titleInput}
-          value={recipe.title}
-          onChange={(e) => handleTitleChange(e.target.value)}
-          placeholder="Recipe name"
-        />
-        <Textarea
-          className={styles.descriptionInput}
-          value={recipe.description}
-          onChange={(e) => handleDescriptionChange(e.target.value)}
-          placeholder="Add a short description (optional)"
-          rows={2}
-        />
-        <div className={styles.sourceRow}>
-          <Link2 size={13} className={styles.sourceIcon} />
-          {recipe.sourceUrl && !isEditingSource ? (
-            <a
-              className={styles.sourceLink}
-              href={recipe.sourceUrl}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {recipe.sourceUrl}
-            </a>
-          ) : (
+        {isEditMode ? (
+          <>
             <Input
-              className={styles.sourceInput}
-              autoFocus={isEditingSource}
-              value={recipe.sourceUrl ?? ""}
-              onChange={(e) => handleSourceUrlChange(e.target.value)}
-              onBlur={() => {
-                if (recipe.sourceUrl) setIsEditingSource(false);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && recipe.sourceUrl) setIsEditingSource(false);
-              }}
-              placeholder="Add the original source URL (optional)"
+              className={styles.titleInput}
+              value={recipe.title}
+              onChange={(e) => handleTitleChange(e.target.value)}
+              placeholder="Recipe name"
             />
-          )}
-          {recipe.sourceUrl && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              aria-label={isEditingSource ? "Done editing source URL" : "Edit source URL"}
-              onClick={() => setIsEditingSource((prev) => !prev)}
-            >
-              {isEditingSource ? <Check size={14} /> : <Pencil size={14} />}
-            </Button>
-          )}
-        </div>
-        <div className={styles.metaRow}>
-          <label className={styles.metaField}>
-            Servings
-            <Input
-              className={styles.servingsInput}
-              value={servingsDraft}
-              onChange={(e) => setServingsDraft(e.target.value)}
-              onBlur={commitServingsChange}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") e.currentTarget.blur();
-              }}
-              placeholder="4"
+            <Textarea
+              className={styles.descriptionInput}
+              value={recipe.description}
+              onChange={(e) => handleDescriptionChange(e.target.value)}
+              placeholder="Add a short description (optional)"
+              rows={2}
             />
-          </label>
-          <label className={styles.metaField}>
-            Difficulty
-            <Select
-              className={styles.metaSelect}
-              value={recipe.difficulty ?? ""}
-              onChange={(e) => handleDifficultyChange(e.target.value)}
-            >
-              <option value="">Not set</option>
-              {DIFFICULTY_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
+            <div className={styles.sourceRow}>
+              <Link2 size={13} className={styles.sourceIcon} />
+              {recipe.sourceUrl && !isEditingSource ? (
+                <a
+                  className={styles.sourceLink}
+                  href={recipe.sourceUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {recipe.sourceUrl}
+                </a>
+              ) : (
+                <Input
+                  className={styles.sourceInput}
+                  autoFocus={isEditingSource}
+                  value={recipe.sourceUrl ?? ""}
+                  onChange={(e) => handleSourceUrlChange(e.target.value)}
+                  onBlur={() => {
+                    if (recipe.sourceUrl) setIsEditingSource(false);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && recipe.sourceUrl) setIsEditingSource(false);
+                  }}
+                  placeholder="Add the original source URL (optional)"
+                />
+              )}
+              {recipe.sourceUrl && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={isEditingSource ? "Done editing source URL" : "Edit source URL"}
+                  onClick={() => setIsEditingSource((prev) => !prev)}
+                >
+                  {isEditingSource ? <Check size={14} /> : <Pencil size={14} />}
+                </Button>
+              )}
+            </div>
+            <div className={styles.metaRow}>
+              <label className={styles.metaField}>
+                Servings
+                <Input
+                  className={styles.servingsInput}
+                  value={servingsDraft}
+                  onChange={(e) => setServingsDraft(e.target.value)}
+                  onBlur={commitServingsChange}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") e.currentTarget.blur();
+                  }}
+                  placeholder="4"
+                />
+              </label>
+              <label className={styles.metaField}>
+                Difficulty
+                <Select
+                  className={styles.metaSelect}
+                  value={recipe.difficulty ?? ""}
+                  onChange={(e) => handleDifficultyChange(e.target.value)}
+                >
+                  <option value="">Not set</option>
+                  {DIFFICULTY_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </Select>
+              </label>
+              <label className={styles.metaField}>
+                Meal type
+                <Select
+                  className={styles.metaSelect}
+                  value={recipe.mealType ?? ""}
+                  onChange={(e) => handleMealTypeChange(e.target.value)}
+                >
+                  <option value="">Not set</option>
+                  {MEAL_TYPE_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </Select>
+              </label>
+              <label className={styles.metaField}>
+                Cuisine
+                <Input
+                  className={styles.cuisineInput}
+                  value={recipe.cuisine ?? ""}
+                  onChange={(e) => handleCuisineChange(e.target.value)}
+                  placeholder="e.g. Italian"
+                />
+              </label>
+              <span className={styles.totalTime}>{formatMinutes(totalMinutes)} total</span>
+            </div>
+            <div className={styles.dietRow}>
+              <label className={styles.checkboxField}>
+                <input
+                  type="checkbox"
+                  checked={!!recipe.isVegetarian}
+                  onChange={(e) => handleVegetarianChange(e.target.checked)}
+                />
+                Vegetarian
+              </label>
+              <label className={styles.checkboxField}>
+                <input
+                  type="checkbox"
+                  checked={!!recipe.isVegan}
+                  onChange={(e) => handleVeganChange(e.target.checked)}
+                />
+                Vegan
+              </label>
+            </div>
+            <div className={styles.freeFromRow}>
+              <span className={styles.freeFromLabel}>Free from</span>
+              {FREE_FROM_OPTIONS.map((option) => (
+                <label key={option.value} className={styles.checkboxField}>
+                  <input
+                    type="checkbox"
+                    checked={recipe.freeFrom.includes(option.value)}
+                    onChange={(e) => handleFreeFromToggle(option.value, e.target.checked)}
+                  />
                   {option.label}
-                </option>
+                </label>
               ))}
-            </Select>
-          </label>
-          <label className={styles.metaField}>
-            Meal type
-            <Select
-              className={styles.metaSelect}
-              value={recipe.mealType ?? ""}
-              onChange={(e) => handleMealTypeChange(e.target.value)}
-            >
-              <option value="">Not set</option>
-              {MEAL_TYPE_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
+            </div>
+          </>
+        ) : (
+          <>
+            <h1 className={styles.titleReadOnly}>{recipe.title || "Untitled recipe"}</h1>
+            {recipe.description && (
+              <p className={styles.descriptionReadOnly}>{recipe.description}</p>
+            )}
+            {recipe.sourceUrl && (
+              <div className={styles.sourceRow}>
+                <Link2 size={13} className={styles.sourceIcon} />
+                <a
+                  className={styles.sourceLink}
+                  href={recipe.sourceUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {recipe.sourceUrl}
+                </a>
+              </div>
+            )}
+            <div className={styles.viewBadgeRow}>
+              {recipe.servings && (
+                <span className={styles.viewBadge}>
+                  {recipe.servings} serving{recipe.servings === "1" ? "" : "s"}
+                </span>
+              )}
+              {recipe.difficulty && (
+                <span className={styles.viewBadge}>
+                  {DIFFICULTY_OPTIONS.find((o) => o.value === recipe.difficulty)?.label}
+                </span>
+              )}
+              {recipe.mealType && (
+                <span className={styles.viewBadge}>
+                  {MEAL_TYPE_OPTIONS.find((o) => o.value === recipe.mealType)?.label}
+                </span>
+              )}
+              {recipe.cuisine && <span className={styles.viewBadge}>{recipe.cuisine}</span>}
+              {recipe.isVegan ? (
+                <span className={styles.viewBadge}>Vegan</span>
+              ) : (
+                recipe.isVegetarian && <span className={styles.viewBadge}>Vegetarian</span>
+              )}
+              {recipe.freeFrom.map((tag) => (
+                <span key={tag} className={styles.viewBadge}>
+                  {FREE_FROM_OPTIONS.find((o) => o.value === tag)?.label ?? tag}-free
+                </span>
               ))}
-            </Select>
-          </label>
-          <label className={styles.metaField}>
-            Cuisine
-            <Input
-              className={styles.cuisineInput}
-              value={recipe.cuisine ?? ""}
-              onChange={(e) => handleCuisineChange(e.target.value)}
-              placeholder="e.g. Italian"
-            />
-          </label>
-          <span className={styles.totalTime}>{formatMinutes(totalMinutes)} total</span>
-        </div>
-        <div className={styles.dietRow}>
-          <label className={styles.checkboxField}>
-            <input
-              type="checkbox"
-              checked={!!recipe.isVegetarian}
-              onChange={(e) => handleVegetarianChange(e.target.checked)}
-            />
-            Vegetarian
-          </label>
-          <label className={styles.checkboxField}>
-            <input
-              type="checkbox"
-              checked={!!recipe.isVegan}
-              onChange={(e) => handleVeganChange(e.target.checked)}
-            />
-            Vegan
-          </label>
-        </div>
-        <div className={styles.freeFromRow}>
-          <span className={styles.freeFromLabel}>Free from</span>
-          {FREE_FROM_OPTIONS.map((option) => (
-            <label key={option.value} className={styles.checkboxField}>
-              <input
-                type="checkbox"
-                checked={recipe.freeFrom.includes(option.value)}
-                onChange={(e) => handleFreeFromToggle(option.value, e.target.checked)}
-              />
-              {option.label}
-            </label>
-          ))}
-        </div>
+              <span className={styles.totalTime}>{formatMinutes(totalMinutes)} total</span>
+            </div>
+          </>
+        )}
       </div>
 
       <section className={styles.section}>
         <div className={styles.sectionHeader}>
           <h2 className={styles.sectionTitle}>Ingredients</h2>
-          <ToggleGroup
-            value={recipe.units}
-            onValueChange={(value) => handleUnitsChange(value as UnitSystem)}
-          >
-            {UNIT_SYSTEM_OPTIONS.map((option) => (
-              <ToggleGroupItem key={option.value} value={option.value}>
-                {option.label}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
+          {isEditMode && (
+            <ToggleGroup
+              value={recipe.units}
+              onValueChange={(value) => handleUnitsChange(value as UnitSystem)}
+            >
+              {UNIT_SYSTEM_OPTIONS.map((option) => (
+                <ToggleGroupItem key={option.value} value={option.value}>
+                  {option.label}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+          )}
         </div>
         <IngredientEditor
           ingredients={recipe.ingredients}
-          editable
+          editable={isEditMode}
           onChange={(ingredients) =>
             store.upsertRecipe({ ...recipe, ingredients, updatedAt: new Date().toISOString() })
           }
@@ -409,29 +486,33 @@ export function RecipeOverviewPage({ store }: { store: RecipeStore }) {
         <div className={styles.sectionHeader}>
           <h2 className={styles.sectionTitle}>Timeline</h2>
           <div className={styles.laneControls}>
-            <Button
-              type="button"
-              variant="outline"
-              size="icon-sm"
-              aria-label="Remove a lane"
-              disabled={recipe.laneCount <= MIN_LANES}
-              onClick={handleRemoveLane}
-            >
-              <Minus size={14} />
-            </Button>
+            {isEditMode && (
+              <Button
+                type="button"
+                variant="outline"
+                size="icon-sm"
+                aria-label="Remove a lane"
+                disabled={recipe.laneCount <= MIN_LANES}
+                onClick={handleRemoveLane}
+              >
+                <Minus size={14} />
+              </Button>
+            )}
             <span className={styles.laneCount}>
               {recipe.laneCount} lane{recipe.laneCount === 1 ? "" : "s"}
             </span>
-            <Button
-              type="button"
-              variant="outline"
-              size="icon-sm"
-              aria-label="Add a lane"
-              disabled={recipe.laneCount >= MAX_LANES}
-              onClick={handleAddLane}
-            >
-              <Plus size={14} />
-            </Button>
+            {isEditMode && (
+              <Button
+                type="button"
+                variant="outline"
+                size="icon-sm"
+                aria-label="Add a lane"
+                disabled={recipe.laneCount >= MAX_LANES}
+                onClick={handleAddLane}
+              >
+                <Plus size={14} />
+              </Button>
+            )}
           </div>
         </div>
         {laneWarning && (
@@ -442,7 +523,7 @@ export function RecipeOverviewPage({ store }: { store: RecipeStore }) {
         <TimelineEditor
           steps={recipe.steps}
           laneCount={laneCount}
-          editable
+          editable={isEditMode}
           onChangeSteps={(updates) =>
             store.upsertRecipe({
               ...recipe,
