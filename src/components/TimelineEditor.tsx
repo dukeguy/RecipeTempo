@@ -430,14 +430,29 @@ export function TimelineEditor({
     if (!scrollEl || !lanesEl || laneCount === 0) return;
 
     const viewportRect = scrollEl.getBoundingClientRect();
+    // .lanes is `position: absolute; inset: 0` within .track, so its rect
+    // is exactly the track's rect too - reused below for the vertical
+    // (time axis) check as well as the horizontal (lane) one.
     const lanesRect = lanesEl.getBoundingClientRect();
     const laneWidthPx = lanesRect.width / laneCount;
-    const lanesWithSteps = new Set(steps.map((step) => step.lane));
+
+    // A lane only "has a step in it" right now if that step is also
+    // within the part of the timeline currently visible vertically - the
+    // timeline scrolls vertically too, so a lane can easily have steps
+    // elsewhere in time without anything currently on screen for it.
+    const lanesWithVisibleSteps = new Set<number>();
+    for (const step of steps) {
+      const stepTop = lanesRect.top + step.startMinutes * PIXELS_PER_MINUTE;
+      const stepBottom = lanesRect.top + (step.startMinutes + step.durationMinutes) * PIXELS_PER_MINUTE;
+      if (stepBottom > viewportRect.top + 1 && stepTop < viewportRect.bottom - 1) {
+        lanesWithVisibleSteps.add(step.lane);
+      }
+    }
 
     let left = 0;
     let right = 0;
     for (let lane = 0; lane < laneCount; lane++) {
-      if (!lanesWithSteps.has(lane)) continue;
+      if (!lanesWithVisibleSteps.has(lane)) continue;
       const laneLeft = lanesRect.left + lane * laneWidthPx;
       const laneRight = laneLeft + laneWidthPx;
       // A lane only counts as hidden if NONE of it is on screen - one
